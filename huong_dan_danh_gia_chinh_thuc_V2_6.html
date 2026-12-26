@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng Dẫn Đánh Giá &amp; Demo Trực Tiếp V2.6 — Marine Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root { --navy:#0f2460; --ocean:#0284c7; --teal:#0d9488; --bg:#f1f5f9; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:'Segoe UI',Tahoma,sans-serif; background:var(--bg); color:#1e293b; line-height:1.55; }
+.hero { background:linear-gradient(135deg,#0f2460,#0284c7,#0d9488); color:#fff; padding:28px 20px; text-align:center; }
+.hero h1 { margin:0 0 8px; font-size:24px; }
+.wrap { max-width:1160px; margin:20px auto; padding:0 16px; }
+.card { background:#fff; border-radius:16px; padding:22px; margin-bottom:20px; box-shadow:0 6px 20px rgba(15,23,42,0.06); border:1px solid #e2e8f0; }
+.card h2 { margin:0 0 14px; color:var(--navy); border-bottom:2px solid #e2e8f0; padding-bottom:8px; font-size:18.5px; }
+.qr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:14px; }
+.qr-card { border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; text-align:center; background:#f8fafc; }
+.qr-tag { display:inline-block; padding:3px 10px; border-radius:999px; color:#fff; font-size:11.5px; font-weight:800; margin-bottom:8px; }
+.qr-box { display:flex; justify-content:center; align-items:center; margin:10px auto; width:146px; height:146px; background:#fff; border:1px dashed #94a3b8; border-radius:10px; padding:6px; }
+.btn { display:inline-block; background:var(--navy); color:#fff; text-decoration:none; padding:8px 12px; border-radius:8px; font-weight:700; font-size:12.5px; border:none; cursor:pointer; }
+.btn-copy { background:#e2e8f0; color:#0f172a; border:none; border-radius:6px; padding:3px 8px; font-size:11.5px; font-weight:700; cursor:pointer; margin-left:6px; }
+table { width:100%; border-collapse:collapse; font-size:13.2px; margin-top:10px; }
+th, td { border:1px solid #cbd5e1; padding:8px 10px; text-align:left; }
+th { background:#eff6ff; color:var(--navy); }
+code { background:#eff6ff; color:#1d4ed8; padding:2px 6px; border-radius:4px; font-family:Consolas,monospace; }
+#toast { position:fixed; bottom:20px; right:20px; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; display:none; font-weight:700; z-index:999; }
+</style>
+</head>
+<body>
+<div class="hero">
+    <h1>⚓ HƯỚNG DẪN ĐÁNH GIÁ &amp; DEMO TRỰC TIẾP HỆ THỐNG MARINE MANAGER V2.6</h1>
+    <p>Toàn bộ cổng truy cập đã đồng bộ lên bản V2.6 (<code>https://hanghai.dpdns.org</code>) kèm bộ tài khoản mô phỏng dữ liệu 13 tháng (Q1–Q4/2026 &amp; 01/2027).</p>
+</div>
+
+<div class="wrap">
+    <div class="card">
+        <h2>📱 1. Quét Mã QR Hoặc Nhấn Mở Trực Tiếp 5 Cổng Vận hành V2.6</h2>
+        <div class="qr-grid" id="qr-grid"></div>
+    </div>
+
+    <div class="card">
+        <h2>🔑 2. Bộ Tài khoản Mô phỏng Phục vụ Test Sống Toàn bộ Nghiệp vụ (Không phải tài khoản vận hành thật)</h2>
+        <table>
+            <tr><th>Vai trò Demo</th><th>Cổng truy cập</th><th>Tài khoản &amp; Mật khẩu Mô phỏng</th><th>Nghiệp vụ Test trực tiếp trước Hội đồng</th></tr>
+            <tr>
+                <td><b>Trưởng Khoa / BGH</b></td>
+                <td><code>remote_gateway.html</code></td>
+                <td>User: <code>demo_bgh</code> <button class="btn-copy" onclick="cp('demo_bgh')">Copy</button><br>Pass: <code>DemoBgh@2026</code> <button class="btn-copy" onclick="cp('DemoBgh@2026')">Copy</button></td>
+                <td>Duyệt 2 đơn hoãn đang chờ (<code>DEMO_ABS_PENDING_01</code>), duyệt quyết toán <code>DEMO_DNTT_01_2027</code>, xem AuditLogs &amp; báo cáo Quý/Năm 2026.</td>
+            </tr>
+            <tr>
+                <td><b>Giáo vụ Khoa</b></td>
+                <td><code>remote_gateway.html</code></td>
+                <td>User: <code>demo_giaovu</code> <button class="btn-copy" onclick="cp('demo_giaovu')">Copy</button><br>Pass: <code>DemoGvu@2026</code> <button class="btn-copy" onclick="cp('DemoGvu@2026')">Copy</button></td>
+                <td>Xem Dropdown Catalog tự động, phát QR Giáo vụ cho SV, kiểm tra chuyên cần 40 SV qua 13 tháng, tải/nhập Excel mẫu.</td>
+            </tr>
+            <tr>
+                <td><b>Giảng viên</b></td>
+                <td><code>admin.html</code></td>
+                <td>Mã GV: <code>DEMO_GV01</code> <button class="btn-copy" onclick="cp('DEMO_GV01')">Copy</button><br>Pass: <code>DemoGv@2026</code> <button class="btn-copy" onclick="cp('DemoGv@2026')">Copy</button></td>
+                <td>Mở lớp <code>DEMO_L24_HH1</code>, phát QR động 10s &amp; bật PIN 6 số cho kho kín, theo dõi danh sách điểm danh real-time.</td>
+            </tr>
+            <tr>
+                <td><b>Doanh nghiệp Thực tập</b></td>
+                <td><code>business.html</code></td>
+                <td>Mã DN: <code>DEMO_DN_DH</code> <button class="btn-copy" onclick="cp('DEMO_DN_DH')">Copy</button><br>Pass: <code>DemoDn@2026</code> <button class="btn-copy" onclick="cp('DemoDn@2026')">Copy</button></td>
+                <td>Mở QR đầu/cuối ca cho SV thực tập, chấm hộ có ảnh minh chứng, kiểm tra kỷ luật &amp; tổng hợp thanh toán Quý.</td>
+            </tr>
+            <tr>
+                <td><b>Sinh viên (Test OTP &amp; Điểm danh)</b></td>
+                <td><code>setup.html</code> &amp; <code>index.html</code></td>
+                <td>SV mới test OTP: <code>DEMO_SV036</code>..<code>DEMO_SV040</code><br>SV đã liên kết: <code>DEMO_SV001</code>..<code>DEMO_SV035</code></td>
+                <td>Test đăng ký OTP Gmail + tick đồng ý Luật 91/2025 + tự rút lại đồng ý; test điểm danh GPS 300m, PIN kho kín &amp; Offline Sync.</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>📝 3. Ghi nhận Ý kiến Đánh giá Trải nghiệm (UAT)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="text" id="uat-name" placeholder="Tên người đánh giá / Hội đồng" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <select id="uat-cat" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option>Trải nghiệm mượt / Đạt yêu cầu</option>
+                <option>Đề xuất điều chỉnh giao diện</option>
+                <option>Góp ý nghiệp vụ Tháng/Quý/Năm</option>
+            </select>
+        </div>
+        <textarea id="uat-msg" rows="3" placeholder="Nhập nhận xét sau khi bấm thử các cổng..." style="width:100%;margin-top:10px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;"></textarea>
+        <button class="btn" style="width:100%;margin-top:10px;padding:12px;" onclick="sendUat()">📤 GỬI ĐÁNH GIÁ TRẢI NGHIỆM VỀ MÁY CHỦ</button>
+        <div id="uat-st" style="margin-top:8px;font-weight:700;"></div>
+    </div>
+</div>
+<div id="toast">✅ Đã copy!</div>
+<script>
+const PORTALS = [
+    { id:'qr_gv', tag:'GIẢNG VIÊN', color:'#0f2460', title:'Cổng Giảng Viên (QR 10s & PIN)', url:'https://hanghai.dpdns.org/admin.html' },
+    { id:'qr_bgh', tag:'GIÁO VỤ & BGH', color:'#7c3aed', title:'Cổng Điều Hành & Phê Duyệt', url:'https://hanghai.dpdns.org/remote_gateway.html' },
+    { id:'qr_sv1', tag:'SINH VIÊN (LẦN ĐẦU)', color:'#0284c7', title:'Đăng Ký OTP & Luật 91/2025', url:'https://hanghai.dpdns.org/setup.html' },
+    { id:'qr_sv2', tag:'SINH VIÊN (HÀNG NGÀY)', color:'#16a34a', title:'Điểm Danh & Kho Kín / Offline', url:'https://hanghai.dpdns.org/index.html' },
+    { id:'qr_dn', tag:'DOANH NGHIỆP', color:'#d97706', title:'Chấm Công Thực Tập DN', url:'https://hanghai.dpdns.org/business.html' }
+];
+const grid = document.getElementById('qr-grid');
+PORTALS.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'qr-card';
+    div.innerHTML = `<span class="qr-tag" style="background:${p.color}">${p.tag}</span><div style="font-weight:700;font-size:13.5px;">${p.title}</div><div class="qr-box" id="${p.id}"></div><a class="btn" style="background:${p.color}" href="${p.url}" target="_blank">🌐 Mở Trang</a>`;
+    grid.appendChild(div);
+    if (typeof QRCode !== 'undefined') new QRCode(document.getElementById(p.id), { text:p.url, width:130, height:130 });
+});
+function cp(t) {
+    navigator.clipboard.writeText(t).then(() => {
+        const ts = document.getElementById('toast'); ts.textContent = '✅ Đã copy: ' + t; ts.style.display='block';
+        setTimeout(()=>ts.style.display='none', 1500);
+    });
+}
+async function sendUat() {
+    const name = document.getElementById('uat-name').value.trim();
+    const cat = document.getElementById('uat-cat').value;
+    const msg = document.getElementById('uat-msg').value.trim();
+    const st = document.getElementById('uat-st');
+    if (!name || !msg) { st.style.color='#dc2626'; st.textContent='⚠️ Vui lòng nhập tên và nhận xét.'; return; }
+    st.style.color='#0284c7'; st.textContent='⏳ Đang gửi...';
+    try {
+        const cfg = await fetch('https://hanghai-6f86f-default-rtdb.asia-southeast1.firebasedatabase.app/server_config.json', {cache:'no-store'}).then(r=>r.json());
+        const base = (cfg && cfg.upload_url) ? cfg.upload_url.replace(/\/upload_evidence.*$/, '') : '';
+        if (!base) throw new Error('Máy chủ chưa trực tuyến');
+        const fd = new FormData();
+        fd.append('member_id', 'COUNCIL_DEMO'); fd.append('reviewer_name', name);
+        fd.append('category', cat); fd.append('rating', '5'); fd.append('content', msg);
+        const r = await fetch(base + '/api/uat/submit_feedback', {method:'POST', body:fd});
+        const d = await r.json();
+        if (!r.ok || d.status !== 'success') throw new Error(d.message || 'Lỗi gửi');
+        st.style.color='#16a34a'; st.textContent='✅ Đã ghi nhận đánh giá thành công!';
+        document.getElementById('uat-msg').value = '';
+    } catch (e) {
+        st.style.color='#dc2626'; st.textContent='❌ ' + e.message;
+    }
+}
+</script>
+</body>
+</html>
