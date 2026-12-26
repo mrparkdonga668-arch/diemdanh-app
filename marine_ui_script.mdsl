@@ -1,0 +1,17 @@
+@GIAO_DIEN MarineManager_KTCN
+# =========================================================================
+# CẢNH BÁO: Cần rất thận trọng khi lập trình bằng MarineUI-DSL.
+# Chỉ cán bộ đã được tham vấn và tập huấn (training) đầy đủ mới chỉnh sửa.
+# Chỉ sửa giá trị trong dấu ngoặc kép "...", KHÔNG dùng ký tự HTML < >.
+# =========================================================================
+
+DAT TEN_TRUONG = "TRƯỜNG CAO ĐẲNG HÀNG HẢI VÀ ĐƯỜNG THỦY I"
+DAT TEN_KHOA = "Khoa Kinh tế - Công nghệ"
+DAT TIEU_DE_SV = "Hệ thống Điểm danh Thực tập & Lớp học"
+DAT TIEU_DE_GV = "Cổng Giảng Viên - Marine Manager"
+DAT MAU_CHU_DAO = "#0f2460"
+DAT MAU_NHAN = "#0284c7"
+DAT THONG_BAO_SV = "Bật GPS trước khi quét QR. Nếu ở kho kín/hầm tàu, xin mã PIN 6 số từ GV hoặc cán bộ DN."
+DAT HUONG_DAN_OTP = "Nhập Gmail đã đăng ký để nhận OTP 6 số (kiểm tra cả mục Spam nếu chưa thấy)."
+HIEN_THI BANNER_THONG_BAO = BAT
+HIEN_THI CANH_BAO_LUAT_91_2025 = BAT

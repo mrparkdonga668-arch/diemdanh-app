@@ -1,0 +1,14 @@
+{
+  "theme_name": "MarineManager_KTCN",
+  "TEN_TRUONG": "TRƯỜNG CAO ĐẲNG HÀNG HẢI VÀ ĐƯỜNG THỦY I",
+  "TEN_KHOA": "Khoa Kinh tế - Công nghệ",
+  "TIEU_DE_SV": "Hệ thống Điểm danh Thực tập & Lớp học",
+  "TIEU_DE_GV": "Cổng Giảng Viên - Marine Manager",
+  "MAU_CHU_DAO": "#0f2460",
+  "MAU_NHAN": "#0284c7",
+  "THONG_BAO_SV": "Bật GPS trước khi quét QR. Nếu ở kho kín/hầm tàu, xin mã PIN 6 số từ GV hoặc cán bộ DN.",
+  "HUONG_DAN_OTP": "Nhập Gmail đã đăng ký để nhận OTP 6 số (kiểm tra cả mục Spam nếu chưa thấy).",
+  "BANNER_THONG_BAO": true,
+  "CANH_BAO_LUAT_91_2025": true,
+  "compiled_at": "2026-12-26 13:50:19"
+}

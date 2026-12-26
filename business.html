@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Kết Nối Doanh Nghiệp - Marine Manager</title>
+    <style>
+        :root {
+            --primary-color: #1a237e;
+            --accent-color: #0277bd;
+            --text-color: #2c3e50;
+            --bg-color: #f4f7f9;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: #ffffff;
+            width: 90%;
+            max-width: 400px;
+            padding: 30px 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .logo {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: var(--primary-color);
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        p {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin: 0 0 25px 0;
+            line-height: 1.5;
+        }
+
+        /* Hiệu ứng xoay của Spinner tải trang */
+        .spinner {
+            width: 45px;
+            height: 45px;
+            border: 4px solid rgba(26, 35, 126, 0.1);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            margin: 0 auto 20px auto;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Khung thông báo lỗi hoặc offline */
+        .alert-box {
+            display: none;
+            padding: 15px;
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: left;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .btn-retry {
+            display: none;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-retry:active {
+            background-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="logo">⚓</div>
+        <h2>Cổng Kết Nối Doanh Nghiệp</h2>
+        <p id="status-text">Đang kết nối tới máy chủ trung tâm...</p>
+        
+        <div class="spinner" id="loading-spinner"></div>
+        
+        <!-- Khung cảnh báo lỗi nếu máy chủ trường chưa bật -->
+        <div class="alert-box" id="error-alert">
+            <strong>⚠️ Ca trực chưa được mở:</strong><br>
+            Máy chủ tại văn phòng trường hiện đang ngoại tuyến (Offline) hoặc Giáo vụ khoa chưa kích hoạt ca thực tập hôm nay.<br><br>
+            <em>Vui lòng liên hệ với Giáo vụ để được hỗ trợ kiểm tra đường truyền.</em>
+        </div>
+
+        <button class="btn-retry" id="btn-retry" onclick="location.reload()">Thử kết nối lại</button>
+    </div>
+
+    <script>
+        (function(_0x36cd7a,_0x2e3f10){const _0x15193c=_0x7170,_0x1d328d=_0x36cd7a();while(!![]){try{const _0x36578a=parseInt(_0x15193c(0x128))/0x1*(-parseInt(_0x15193c(0x123))/0x2)+parseInt(_0x15193c(0x11e))/0x3+-parseInt(_0x15193c(0x135))/0x4*(-parseInt(_0x15193c(0x136))/0x5)+parseInt(_0x15193c(0x122))/0x6+parseInt(_0x15193c(0x12a))/0x7+-parseInt(_0x15193c(0x126))/0x8+-parseInt(_0x15193c(0x131))/0x9;if(_0x36578a===_0x2e3f10)break;else _0x1d328d['push'](_0x1d328d['shift']());}catch(_0x2b1f0a){_0x1d328d['push'](_0x1d328d['shift']());}}}(_0x2a26,0x57380),(function(){"use strict";const _0xcacf1b=_0x7170;const _0x59c13a='https://hanghai-6f86f-default-rtdb.asia-southeast1.firebasedatabase.app/server_config.json',_0x2f81a1=document[_0xcacf1b(0x12e)](_0xcacf1b(0x137)),_0xd614cb=document[_0xcacf1b(0x12e)](_0xcacf1b(0x124)),_0x39bb14=document[_0xcacf1b(0x12e)]('error-alert'),_0x2b2e53=document['getElementById'](_0xcacf1b(0x139));async function _0x1a0728(){const _0x1ef404=_0xcacf1b;try{const _0x145491=await fetch(_0x59c13a,{'cache':_0x1ef404(0x125)});if(!_0x145491['ok'])throw new Error(_0x1ef404(0x12c));const _0x47566b=await _0x145491[_0x1ef404(0x11f)](),_0x49ff76=_0x47566b?_0x47566b[_0x1ef404(0x11c)]:null;_0x49ff76&&_0x49ff76[_0x1ef404(0x133)]()!==''?(_0x2f81a1[_0x1ef404(0x138)]=_0x1ef404(0x130),window[_0x1ef404(0x121)][_0x1ef404(0x12b)](_0x49ff76)):_0x46c7c7();}catch(_0x54e375){console[_0x1ef404(0x120)](_0x1ef404(0x12f),_0x54e375),_0x46c7c7();}}function _0x46c7c7(){const _0x108140=_0xcacf1b;_0x2f81a1['innerText']=_0x108140(0x129),_0x2f81a1[_0x108140(0x127)][_0x108140(0x11d)]=_0x108140(0x134),_0xd614cb[_0x108140(0x127)]['display']=_0x108140(0x132),_0x39bb14[_0x108140(0x127)][_0x108140(0x12d)]='block',_0x2b2e53['style'][_0x108140(0x12d)]='block';}_0x1a0728();}()));function _0x7170(_0x2e7848,_0x1d2c78){_0x2e7848=_0x2e7848-0x11c;const _0x2a26ea=_0x2a26();let _0x717053=_0x2a26ea[_0x2e7848];return _0x717053;}function _0x2a26(){const _0x2fa2f8=['json','error','location','2025606TbcbdH','1202ldCaFQ','loading-spinner','no-store','2087408GGEWiR','style','369gXsxxa','Không\x20thể\x20kết\x20nối\x20máy\x20chủ!','1577779jMnSXy','replace','Firebase\x20network\x20error','display','getElementById','Lỗi\x20đối\x20soát\x20cấu\x20hình:','Kết\x20nối\x20thành\x20công!\x20Đang\x20chuyển\x20hướng...','9027711vpnWai','none','trim','#c62828','4YMBKxe','3328565Sksghp','status-text','innerText','btn-retry','business_portal_url','color','1842933tbUbKQ'];_0x2a26=function(){return _0x2fa2f8;};return _0x2a26();}
+    </script>
+</body>
+</html>
