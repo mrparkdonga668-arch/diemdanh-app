@@ -263,7 +263,7 @@ const SIM_DATA = {
     law91_withdraw: [["log-info","▶ SV nhập MSSV + Gmail -> Tick đồng ý Luật 91/2025/QH15 -> Xác thực OTP 6 số."],["log-info","▶ SV quay lại setup.html và bấm [Hủy liên kết / Rút lại đồng ý]..."],["log-ok","✅ KẾT QUẢ: Hủy liên kết trên máy chủ, xóa mốc consent_91_2025_at và xóa dữ liệu máy khách."]],
     clock_cheat: [["log-warn","⏰ SV chỉnh giờ điện thoại lùi 10 phút để dùng lại mã QR cũ..."],["log-info","▶ Đối chiếu đồng hồ chuẩn từ máy chủ (/api/time): Sai lệch = 600s (> 120s)."],["log-err","⛔ TỪ CHỐI: Phát hiện sai lệch đồng hồ thiết bị quá giới hạn an toàn."]],
     dean_approve: [["log-info","▶ GV DEMO_GV01 gửi đơn báo hoãn DEMO_ABS_PENDING_01 lên Cổng BGH."],["log-info","▶ Trưởng Khoa chọn GV dạy thay từ Dropdown Catalog & bấm PHÊ DUYỆT."],["log-ok","✅ KẾT QUẢ: Cập nhật lịch dạy thay tự động và ghi vết nhật ký kiểm toán."]],
-    dsl_xss: [["log-info","▶ Thử nhập TEN_TRUONG = "<script>alert(1)</script>" vào Marine_DSL_Studio..."],["log-err","⛔ CHẶN TẠI NGUỒN: Bộ lọc MarineUI-DSL phát hiện thẻ HTML/Script cấm và từ chối biên dịch!"]],
+    dsl_xss: [["log-info","▶ Thử nhập TEN_TRUONG = '<script>alert(1)<\/script>' vào Marine_DSL_Studio..."],["log-err","⛔ CHẶN TẠI NGUỒN: Bộ lọc MarineUI-DSL phát hiện thẻ HTML/Script cấm và từ chối biên dịch!"]],
     quarter_report: [["log-info","▶ Tổng hợp dữ liệu 13 tháng (Q1-Q4/2026 & 01/2027)..."],["log-ok","✅ KẾT QUẢ: Xuất bảng quyết toán Quý IV/2026 (51.480.000đ) & Cả năm 2026 (166.640.000đ) khớp 100%."]]
 };
 function runSim(k) {
