@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trình chiếu Bảo vệ Đề tài Marine Manager V2.6 — Từ A đến Z</title>
+<style>
+:root {
+    --navy: #0f2460;
+    --blue: #0284c7;
+    --cyan: #06b6d4;
+    --green: #16a34a;
+    --amber: #d97706;
+    --red: #dc2626;
+    --bg: #050b1f;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: rgba(203, 213, 225, 0.78);
+}
+* { box-sizing: border-box; }
+html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg); color: var(--text); overflow: hidden;
+}
+.deck-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+.topbar {
+    height: 46px; background: linear-gradient(90deg, #060f2e, #0f2460, #0c4a6e);
+    color: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; border-bottom: 1px solid rgba(255,255,255,0.16); flex-shrink: 0;
+    transition: height 0.25s, opacity 0.25s;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; }
+.brand-badge { background: rgba(6,182,212,0.22); border: 1px solid rgba(6,182,212,0.55); color: #67e8f9; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.tbtn {
+    background: rgba(255,255,255,0.13); color: #fff; border: 1px solid rgba(255,255,255,0.24);
+    padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; transition: 0.2s;
+}
+.tbtn:hover { background: rgba(255,255,255,0.28); }
+
+.progress-track { height: 4px; background: #0f172a; width: 100%; flex-shrink: 0; }
+.progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #06b6d4, #22c55e, #fbbf24); transition: width 0.35s ease; }
+
+/* STAGE & FULL-BLEED SLIDES (TỰ ĐỘNG BUNG FULL MÀN HÌNH) */
+.stage {
+    flex: 1; position: relative; overflow: hidden; padding: 0;
+    display: flex; align-items: stretch; justify-content: stretch; width: 100%; height: 100%;
+}
+.slide {
+    display: none; width: 100%; height: 100%; max-width: none; max-height: none;
+    position: relative; overflow-y: auto; overflow-x: hidden;
+    padding: clamp(16px, 2.4vh, 34px) clamp(18px, 3vw, 48px);
+    animation: slideIn 0.35s ease;
+}
+.slide.active { display: flex; flex-direction: column; }
+@keyframes slideIn { from { opacity: 0; transform: scale(0.992); } to { opacity: 1; transform: scale(1); } }
+
+/* LỚP HÌNH NỀN SVG TRUNG GIAN ĐA SẮC */
+.slide-bg-art {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+}
+.bg-svg-layer { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* NỘI DUNG TRÊN NỀN ĐA SẮC */
+.slide-inner {
+    position: relative; z-index: 1; width: 100%; max-width: 1680px; margin: 0 auto;
+    display: flex; flex-direction: column; flex: 1; justify-content: center;
+}
+.slide-panel {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 18px;
+    padding: clamp(16px, 2.4vh, 30px) clamp(18px, 2.5vw, 34px);
+    box-shadow: 0 22px 55px rgba(2, 6, 23, 0.45);
+}
+
+.slide-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    border-bottom: 2px solid rgba(15, 36, 96, 0.14); padding-bottom: 10px; margin-bottom: clamp(12px, 1.8vh, 22px);
+}
+.slide-kicker { font-size: clamp(11px, 0.9vw, 13.5px); font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 1.1px; margin-bottom: 3px; }
+.slide-title { margin: 0; font-size: clamp(19px, 1.9vw, 30px); color: var(--navy); line-height: 1.24; }
+.slide-tag {
+    background: linear-gradient(135deg, #e0f2fe, #dbeafe); color: var(--navy);
+    border: 1px solid #93c5fd; padding: 5px 13px; border-radius: 999px;
+    font-size: clamp(11px, 0.9vw, 13px); font-weight: 700; white-space: nowrap;
+}
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 24px); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+.card {
+    background: rgba(248, 250, 252, 0.92); border: 1px solid var(--border);
+    border-radius: 13px; padding: clamp(12px, 1.4vh, 20px) clamp(14px, 1.4vw, 22px);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+.card h3 { margin: 0 0 8px 0; font-size: clamp(14.5px, 1.18vw, 19px); color: var(--navy); }
+.card p, .card li { font-size: clamp(13px, 1.05vw, 16.5px); line-height: 1.52; color: #1e293b; }
+
+/* HERO SLIDE 1 */
+.hero-box {
+    background: rgba(6, 18, 56, 0.62); backdrop-filter: blur(8px);
+    border: 1px solid rgba(103, 232, 249, 0.35); border-radius: 22px;
+    padding: clamp(22px, 3.5vh, 44px) clamp(22px, 3.2vw, 48px); color: #fff;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+}
+.hero-box .slide-kicker { color: #67e8f9; }
+.hero-box h1 { font-size: clamp(24px, 2.5vw, 40px); margin: 8px 0 14px 0; line-height: 1.24; color: #fff; }
+.hero-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); margin-top: clamp(14px, 2vh, 26px); }
+.pillar {
+    background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(6,182,212,0.10));
+    border: 1px solid rgba(165,243,252,0.32); border-radius: 13px;
+    padding: clamp(10px, 1.3vh, 16px) clamp(12px, 1.2vw, 18px);
+}
+.pillar b { display: block; font-size: clamp(13.5px, 1.1vw, 17px); color: #67e8f9; margin-bottom: 4px; }
+.pillar span { font-size: clamp(12px, 0.95vw, 14.5px); color: #e2e8f0; line-height: 1.45; display: block; }
+
+.btn {
+    background: linear-gradient(135deg, #0f2460, #0284c7); color: #fff; border: none; border-radius: 9px;
+    padding: clamp(7px, 0.9vh, 11px) clamp(12px, 1.2vw, 18px);
+    font-size: clamp(12.5px, 1vw, 15px); font-weight: 700; cursor: pointer; transition: 0.2s;
+    display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(2,132,199,0.28);
+}
+.btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.btn.alt { background: #e2e8f0; color: #0f172a; box-shadow: none; }
+.btn.alt:hover { background: #cbd5e1; }
+.btn.ok { background: linear-gradient(135deg, #15803d, #22c55e); }
+.btn.warn { background: linear-gradient(135deg, #b45309, #f59e0b); }
+.btn.danger { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+
+.sim-box {
+    background: #0b132b; color: #e2e8f0; border: 1px solid #334155; border-radius: 11px;
+    padding: clamp(10px, 1.3vh, 16px) clamp(12px, 1.3vw, 18px); font-family: Consolas, monospace;
+    font-size: clamp(12px, 0.95vw, 14.5px); min-height: 105px; max-height: 220px; overflow-y: auto; line-height: 1.55;
+}
+.log-ok { color: #4ade80; }
+.log-err { color: #f87171; }
+.log-warn { color: #fbbf24; }
+.log-info { color: #38bdf8; }
+
+table.tbl { width: 100%; border-collapse: collapse; font-size: clamp(12.5px, 1vw, 15.5px); }
+.tbl th { background: linear-gradient(90deg, #0f2460, #0369a1); color: #fff; padding: clamp(7px, 1vh, 12px) 10px; text-align: left; }
+.tbl td { padding: clamp(7px, 1vh, 12px) 10px; border-bottom: 1px solid #cbd5e1; vertical-align: top; background: rgba(255,255,255,0.75); }
+.tbl tr:nth-child(even) td { background: rgba(241,245,249,0.88); }
+
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: clamp(11px, 0.85vw, 13px); font-weight: 700; }
+.pill.ok { background: #dcfce7; color: #166534; }
+.pill.warn { background: #fef3c7; color: #92400e; }
+.pill.err { background: #fee2e2; color: #991b1b; }
+.pill.info { background: #e0f2fe; color: #075985; }
+
+/* SVG Packet & Radar Animations */
+@keyframes dashFlow { to { stroke-dashoffset: -40; } }
+.flow-line { stroke: #64748b; stroke-width: 2.6; stroke-dasharray: 8 6; fill: none; animation: dashFlow 1.5s linear infinite; }
+.flow-line.active-flow { stroke: #0284c7; stroke-width: 3.8; }
+@keyframes pulseRing { 0% { r: 16; opacity: 0.9; } 100% { r: 48; opacity: 0; } }
+.radar-pulse { fill: none; stroke: #22c55e; stroke-width: 2.2; animation: pulseRing 2s ease-out infinite; }
+.arch-node { transition: 0.25s; }
+.arch-node.hl rect { stroke: #0284c7; stroke-width: 3.2; fill: #e0f2fe; }
+
+.step-row { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; margin-bottom: 8px; font-size: clamp(12.5px, 1vw, 15px); }
+.step-num { width: 25px; height: 25px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0; }
+
+.qa-item { border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: #fff; }
+.qa-q { width: 100%; text-align: left; background: #f1f5f9; border: none; padding: 10px 14px; font-weight: 700; font-size: clamp(13px, 1vw, 15.5px); color: var(--navy); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.qa-a { display: none; padding: 10px 14px; font-size: clamp(12.5px, 0.98vw, 15px); color: #1e293b; border-top: 1px solid #e2e8f0; background: #fff; line-height: 1.5; }
+.qa-item.open .qa-a { display: block; }
+
+.bottombar {
+    height: 44px; background: #060f2e; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; border-top: 1px solid rgba(255,255,255,0.14); flex-shrink: 0; font-size: 13px;
+}
+.nav-group { display: flex; align-items: center; gap: 10px; }
+
+/* TỐI ƯU TOÀN MÀN HÌNH */
+:fullscreen .topbar, body.is-fs .topbar { height: 38px; padding: 0 14px; }
+:fullscreen .bottombar, body.is-fs .bottombar { height: 38px; padding: 0 14px; }
+:fullscreen .slide-panel, body.is-fs .slide-panel { border-radius: 20px; }
+
+.modal { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.8); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+.modal.open { display: flex; }
+.modal-card { background: #fff; border-radius: 16px; max-width: 880px; width: 100%; padding: 22px; max-height: 86vh; overflow-y: auto; }
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.ov-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; cursor: pointer; background: #f8fafc; text-align: left; }
+.ov-item:hover { border-color: var(--blue); background: #eff6ff; }
+
+@media (max-width: 820px) {
+    .slide { padding: 10px; }
+    .slide-panel, .hero-box { padding: 14px; border-radius: 14px; }
+    .grid-2, .grid-3, .hero-pillars { grid-template-columns: 1fr; }
+    .bottombar > div:last-child { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck-shell">
+    <div class="topbar">
+        <div class="brand">
+            <span>⚓ MARINE MANAGER V2.6</span>
+            <span class="brand-badge">Trình chiếu Bảo vệ A → Z</span>
+        </div>
+        <div class="top-actions">
+            <button id="btn-overview" class="tbtn" type="button" onclick="toggleOverview()">📑 Mục lục (10 Slide)</button>
+            <button id="btn-fullscreen" class="tbtn" type="button" onclick="toggleFull()">⛶ Toàn màn hình</button>
+        </div>
+    </div>
+    <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+
+    <div class="stage">
+        <!-- SLIDE 1 -->
+        <section class="slide active" data-slide="1" data-title="1. Trang bìa & Định danh Đề tài">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s1_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#041033"/><stop offset="50%" stop-color="#0b286b"/><stop offset="100%" stop-color="#055e8a"/>
+    </linearGradient>
+    <radialGradient id="s1_glow1" cx="78%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="s1_glow2" cx="20%" cy="82%" r="45%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient></defs><rect width="1600" height="900" fill="url(#s1_bg)"/><rect width="1600" height="900" fill="url(#s1_glow1)"/><rect width="1600" height="900" fill="url(#s1_glow2)"/><path d="M0 730 Q 320 650 640 735 T 1280 720 T 1600 740 L 1600 900 L 0 900 Z" fill="#06b6d4" fill-opacity="0.16"/><path d="M0 790 Q 400 720 800 790 T 1600 770 L 1600 900 L 0 900 Z" fill="#10b981" fill-opacity="0.15"/><circle cx="1250" cy="280" r="140" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-dasharray="10 8" stroke-width="2"/><circle cx="1250" cy="280" r="230" fill="none" stroke="#22d3ee" stroke-opacity="0.15" stroke-width="1.5"/><line x1="1180" y1="210" x2="1340" y2="140" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1340" y1="140" x2="1460" y2="280" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1460" y1="280" x2="1290" y2="360" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1180" y1="210" x2="1290" y2="360" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1290" y1="360" x2="1120" y2="390" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1460" y1="280" x2="1420" y2="480" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1180" y1="210" x2="980" y2="170" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><line x1="1290" y1="360" x2="1420" y2="480" stroke="#67e8f9" stroke-opacity="0.38" stroke-width="2"/><circle cx="1180" cy="210" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="1180" cy="210" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/><circle cx="1340" cy="140" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="1340" cy="140" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/><circle cx="1460" cy="280" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="1460" cy="280" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/><circle cx="1290" cy="360" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="1290" cy="360" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/><circle cx="1120" cy="390" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="1120" cy="390" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/><circle cx="1420" cy="480" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="1420" cy="480" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/><circle cx="980" cy="170" r="6" fill="#a5f3fc" fill-opacity="0.85"/><circle cx="980" cy="170" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/></svg></div>
+            <div class="slide-inner">
+                <div class="hero-box">
+                    <div class="slide-kicker">SÁNG KIẾN KINH NGHIỆM — NÂNG CẤP TOÀN DIỆN THEO 6 GÓP Ý HỘI ĐỒNG</div>
+                    <h1>HỆ THỐNG QUẢN LÝ ĐIỂM DANH, THỰC TẬP DOANH NGHIỆP &amp; ĐIỀU HÀNH ĐÀO TẠO SỐ (MARINE MANAGER V2.6)</h1>
+                    <p style="font-size:clamp(14px,1.2vw,18px); color:#dbeafe; max-width:1100px; line-height:1.6; margin:0;">
+                        Đơn vị triển khai: <b>Khoa Kinh tế – Công nghệ, Trường Cao đẳng Hàng hải và Đường thủy I</b>.<br>
+                        Giải pháp chuyển đổi số khép kín từ điểm danh lớp học, kho kín/xưởng máy, điều phối lịch dạy thay đến chấm công &amp; quyết toán thực tập doanh nghiệp, tuân thủ Luật Bảo vệ Dữ liệu Cá nhân <b>91/2025/QH15</b>.
+                    </p>
+                    <div class="hero-pillars">
+                        <div class="pillar"><b>1. Ổn định &amp; Thời gian thực</b><span>Đồng bộ đồng hồ máy chủ, chống treo/đơ phiên đăng nhập, phản hồi dưới 1 giây.</span></div>
+                        <div class="pillar"><b>2. OTP Gmail &amp; Luật 91/2025</b><span>Không ép sinh trắc học khuôn mặt; minh bạch đồng ý &amp; rút lại đồng ý dữ liệu.</span></div>
+                        <div class="pillar"><b>3. Kho kín PIN &amp; Offline Sync</b><span>Hoạt động xuyên suốt trong hầm tàu, xưởng máy mất sóng GPS &amp; mất 4G.</span></div>
+                        <div class="pillar"><b>4. Quản trị Giáo vụ &amp; BGH</b><span>Dropdown danh mục trực tiếp từ CSDL; phê duyệt báo hoãn &amp; dạy thay có dấu vết.</span></div>
+                        <div class="pillar"><b>5. Ngôn ngữ MarineUI-DSL</b><span>Nhà trường tự tùy biến giao diện an toàn, cách ly tuyệt đối khỏi lõi hệ thống.</span></div>
+                        <div class="pillar"><b>6. Kiểm chứng Đa chu kỳ</b><span>Chạy thử khép kín 13 tháng (Tháng/Quý/Năm) &amp; xuất quyết toán Excel 3 sheet.</span></div>
+                    </div>
+                    <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+                        <button class="btn ok" type="button" onclick="goSlide(2)">▶ Bắt đầu trình bày (Phím →)</button>
+                        <button class="btn alt" type="button" onclick="goSlide(3)">🔭 Xem Kiến trúc Động</button>
+                        <button class="btn alt" type="button" onclick="goSlide(5)">🛰️ Thử Radar Chống gian lận</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide" data-slide="2" data-title="2. Bối cảnh & 6 Góp ý Hội đồng">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s2_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s2_bg)"/><path d="M 0 70 H 220 L 265 98 H 1600" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="2"/><circle cx="220" cy="70" r="5" fill="#38bdf8" fill-opacity="0.65"/><path d="M 0 128 H 500 L 545 156 H 1600" fill="none" stroke="#a855f7" stroke-opacity="0.28" stroke-width="2"/><circle cx="500" cy="128" r="5" fill="#a855f7" fill-opacity="0.65"/><path d="M 0 186 H 780 L 825 214 H 1600" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2"/><circle cx="780" cy="186" r="5" fill="#f59e0b" fill-opacity="0.65"/><path d="M 0 244 H 1060 L 1105 272 H 1600" fill="none" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="2"/><circle cx="1060" cy="244" r="5" fill="#22d3ee" fill-opacity="0.65"/><path d="M 0 302 H 220 L 265 330 H 1600" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="2"/><circle cx="220" cy="302" r="5" fill="#38bdf8" fill-opacity="0.65"/><path d="M 0 360 H 500 L 545 388 H 1600" fill="none" stroke="#a855f7" stroke-opacity="0.28" stroke-width="2"/><circle cx="500" cy="360" r="5" fill="#a855f7" fill-opacity="0.65"/><path d="M 0 418 H 780 L 825 446 H 1600" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2"/><circle cx="780" cy="418" r="5" fill="#f59e0b" fill-opacity="0.65"/><path d="M 0 476 H 1060 L 1105 504 H 1600" fill="none" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="2"/><circle cx="1060" cy="476" r="5" fill="#22d3ee" fill-opacity="0.65"/><path d="M 0 534 H 220 L 265 562 H 1600" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="2"/><circle cx="220" cy="534" r="5" fill="#38bdf8" fill-opacity="0.65"/><path d="M 0 592 H 500 L 545 620 H 1600" fill="none" stroke="#a855f7" stroke-opacity="0.28" stroke-width="2"/><circle cx="500" cy="592" r="5" fill="#a855f7" fill-opacity="0.65"/><path d="M 0 650 H 780 L 825 678 H 1600" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2"/><circle cx="780" cy="650" r="5" fill="#f59e0b" fill-opacity="0.65"/><path d="M 0 708 H 1060 L 1105 736 H 1600" fill="none" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="2"/><circle cx="1060" cy="708" r="5" fill="#22d3ee" fill-opacity="0.65"/><path d="M 0 766 H 220 L 265 794 H 1600" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="2"/><circle cx="220" cy="766" r="5" fill="#38bdf8" fill-opacity="0.65"/><path d="M 0 824 H 500 L 545 852 H 1600" fill="none" stroke="#a855f7" stroke-opacity="0.28" stroke-width="2"/><circle cx="500" cy="824" r="5" fill="#a855f7" fill-opacity="0.65"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN I — ĐẶT VẤN ĐỀ &amp; TIẾP THU PHẢN BIỆN</div>
+                            <h2 class="slide-title">Từ Bản thử nghiệm V1.x đến Bản nâng cấp V2.6 theo 6 Góp ý Hội đồng</h2>
+                        </div>
+                        <span class="slide-tag">Logic Cải tiến</span>
+                    </div>
+                    <table class="tbl">
+                        <thead>
+                            <tr><th style="width:6%;">TT</th><th style="width:32%;">Điểm nghẽn ở V1.x / Góp ý Hội đồng</th><th style="width:38%;">Giải pháp Nâng cấp trên V2.6</th><th style="width:24%;">Kết quả Kiểm chứng</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><b>1</b></td><td>Đơ đăng nhập &amp; điểm danh khi đông SV; QR chớp liên tục.</td><td>Đồng bộ đồng hồ máy chủ (<code>/api/time</code>), giữ chu kỳ QR 10s, giảm tải thiết bị (bỏ nạp AI nặng 10MB).</td><td><span class="pill ok">Khớp chữ ký 2 chiều, ~0.4s</span></td></tr>
+                            <tr><td><b>2</b></td><td>Chưa phù hợp Luật BVDLCN nếu thu thập khuôn mặt bắt buộc.</td><td>Tắt khuôn mặt mặc định; xác thực OTP 6 số qua Gmail; tick &amp; rút lại đồng ý theo Luật 91/2025/QH15.</td><td><span class="pill ok">Tuân thủ Luật 91/2025/QH15</span></td></tr>
+                            <tr><td><b>3</b></td><td>Kho kín, xưởng máy mất GPS hoặc mất sóng 4G không điểm danh được.</td><td>Chế độ Kho kín (<code>INDOOR_FALLBACK</code> + PIN 6 số của GV) &amp; Hàng đợi <code>OFFLINE_SYNC</code> tự đồng bộ.</td><td><span class="pill ok">Hoạt động 100% không mạng</span></td></tr>
+                            <tr><td><b>4</b></td><td>Giáo vụ nhập tay mã lớp/mã môn dễ sai sót khi phân công.</td><td>Nạp Dropdown trực tiếp từ CSDL (<code>/api/portal/catalog</code>); phê duyệt nghỉ/dạy thay theo vai trò.</td><td><span class="pill ok">Chuẩn hóa dữ liệu đầu vào</span></td></tr>
+                            <tr><td><b>5</b></td><td>Nhà trường muốn tự chỉnh tiêu đề, màu sắc, thông báo mà không sửa code lõi.</td><td>Phát triển ngôn ngữ <b>MarineUI-DSL</b> (10 khóa vô hại) &amp; công cụ <i>Marine_DSL_Studio</i> kèm tập huấn.</td><td><span class="pill ok">Chặn XSS, cách ly vùng lõi</span></td></tr>
+                            <tr><td><b>6</b></td><td>Cần chứng minh vận hành bền vững qua hết Tháng, Quý, Năm &amp; chi phí.</td><td>Kiểm thử giả lập 13 tháng (104 ca, 1.560 lượt, 6 đề nghị thanh toán) &amp; đối chiếu dự toán 0đ / mở rộng.</td><td><span class="pill ok">Khớp 100% Excel 3 sheet</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide" data-slide="3" data-title="3. Kiến trúc Tổng thể 4 Tầng (Động)">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s3_bg" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#071938"/><stop offset="50%" stop-color="#134e4a"/><stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <radialGradient id="s3_orb" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.38"/><stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient></defs><rect width="1600" height="900" fill="url(#s3_bg)"/><rect width="1600" height="900" fill="url(#s3_orb)"/><polygon points="48.5,28.0 0.0,56.0 -48.5,28.0 -48.5,-28.0 -0.0,-56.0 48.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="160.5,28.0 112.0,56.0 63.5,28.0 63.5,-28.0 112.0,-56.0 160.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="272.5,28.0 224.0,56.0 175.5,28.0 175.5,-28.0 224.0,-56.0 272.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="384.5,28.0 336.0,56.0 287.5,28.0 287.5,-28.0 336.0,-56.0 384.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="496.5,28.0 448.0,56.0 399.5,28.0 399.5,-28.0 448.0,-56.0 496.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="608.5,28.0 560.0,56.0 511.5,28.0 511.5,-28.0 560.0,-56.0 608.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="720.5,28.0 672.0,56.0 623.5,28.0 623.5,-28.0 672.0,-56.0 720.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="832.5,28.0 784.0,56.0 735.5,28.0 735.5,-28.0 784.0,-56.0 832.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="944.5,28.0 896.0,56.0 847.5,28.0 847.5,-28.0 896.0,-56.0 944.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1056.5,28.0 1008.0,56.0 959.5,28.0 959.5,-28.0 1008.0,-56.0 1056.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1168.5,28.0 1120.0,56.0 1071.5,28.0 1071.5,-28.0 1120.0,-56.0 1168.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1280.5,28.0 1232.0,56.0 1183.5,28.0 1183.5,-28.0 1232.0,-56.0 1280.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1392.5,28.0 1344.0,56.0 1295.5,28.0 1295.5,-28.0 1344.0,-56.0 1392.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1504.5,28.0 1456.0,56.0 1407.5,28.0 1407.5,-28.0 1456.0,-56.0 1504.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1616.5,28.0 1568.0,56.0 1519.5,28.0 1519.5,-28.0 1568.0,-56.0 1616.5,-28.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1728.5,28.0 1680.0,56.0 1631.5,28.0 1631.5,-28.0 1680.0,-56.0 1728.5,-28.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="104.5,126.0 56.0,154.0 7.5,126.0 7.5,70.0 56.0,42.0 104.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="216.5,126.0 168.0,154.0 119.5,126.0 119.5,70.0 168.0,42.0 216.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="328.5,126.0 280.0,154.0 231.5,126.0 231.5,70.0 280.0,42.0 328.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="440.5,126.0 392.0,154.0 343.5,126.0 343.5,70.0 392.0,42.0 440.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="552.5,126.0 504.0,154.0 455.5,126.0 455.5,70.0 504.0,42.0 552.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="664.5,126.0 616.0,154.0 567.5,126.0 567.5,70.0 616.0,42.0 664.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="776.5,126.0 728.0,154.0 679.5,126.0 679.5,70.0 728.0,42.0 776.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="888.5,126.0 840.0,154.0 791.5,126.0 791.5,70.0 840.0,42.0 888.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1000.5,126.0 952.0,154.0 903.5,126.0 903.5,70.0 952.0,42.0 1000.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1112.5,126.0 1064.0,154.0 1015.5,126.0 1015.5,70.0 1064.0,42.0 1112.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1224.5,126.0 1176.0,154.0 1127.5,126.0 1127.5,70.0 1176.0,42.0 1224.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1336.5,126.0 1288.0,154.0 1239.5,126.0 1239.5,70.0 1288.0,42.0 1336.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1448.5,126.0 1400.0,154.0 1351.5,126.0 1351.5,70.0 1400.0,42.0 1448.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1560.5,126.0 1512.0,154.0 1463.5,126.0 1463.5,70.0 1512.0,42.0 1560.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1672.5,126.0 1624.0,154.0 1575.5,126.0 1575.5,70.0 1624.0,42.0 1672.5,70.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1784.5,126.0 1736.0,154.0 1687.5,126.0 1687.5,70.0 1736.0,42.0 1784.5,70.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="48.5,224.0 0.0,252.0 -48.5,224.0 -48.5,168.0 -0.0,140.0 48.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="160.5,224.0 112.0,252.0 63.5,224.0 63.5,168.0 112.0,140.0 160.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="272.5,224.0 224.0,252.0 175.5,224.0 175.5,168.0 224.0,140.0 272.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="384.5,224.0 336.0,252.0 287.5,224.0 287.5,168.0 336.0,140.0 384.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="496.5,224.0 448.0,252.0 399.5,224.0 399.5,168.0 448.0,140.0 496.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="608.5,224.0 560.0,252.0 511.5,224.0 511.5,168.0 560.0,140.0 608.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="720.5,224.0 672.0,252.0 623.5,224.0 623.5,168.0 672.0,140.0 720.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="832.5,224.0 784.0,252.0 735.5,224.0 735.5,168.0 784.0,140.0 832.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="944.5,224.0 896.0,252.0 847.5,224.0 847.5,168.0 896.0,140.0 944.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1056.5,224.0 1008.0,252.0 959.5,224.0 959.5,168.0 1008.0,140.0 1056.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1168.5,224.0 1120.0,252.0 1071.5,224.0 1071.5,168.0 1120.0,140.0 1168.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1280.5,224.0 1232.0,252.0 1183.5,224.0 1183.5,168.0 1232.0,140.0 1280.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1392.5,224.0 1344.0,252.0 1295.5,224.0 1295.5,168.0 1344.0,140.0 1392.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1504.5,224.0 1456.0,252.0 1407.5,224.0 1407.5,168.0 1456.0,140.0 1504.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1616.5,224.0 1568.0,252.0 1519.5,224.0 1519.5,168.0 1568.0,140.0 1616.5,168.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1728.5,224.0 1680.0,252.0 1631.5,224.0 1631.5,168.0 1680.0,140.0 1728.5,168.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="104.5,322.0 56.0,350.0 7.5,322.0 7.5,266.0 56.0,238.0 104.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="216.5,322.0 168.0,350.0 119.5,322.0 119.5,266.0 168.0,238.0 216.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="328.5,322.0 280.0,350.0 231.5,322.0 231.5,266.0 280.0,238.0 328.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="440.5,322.0 392.0,350.0 343.5,322.0 343.5,266.0 392.0,238.0 440.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="552.5,322.0 504.0,350.0 455.5,322.0 455.5,266.0 504.0,238.0 552.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="664.5,322.0 616.0,350.0 567.5,322.0 567.5,266.0 616.0,238.0 664.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="776.5,322.0 728.0,350.0 679.5,322.0 679.5,266.0 728.0,238.0 776.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="888.5,322.0 840.0,350.0 791.5,322.0 791.5,266.0 840.0,238.0 888.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1000.5,322.0 952.0,350.0 903.5,322.0 903.5,266.0 952.0,238.0 1000.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1112.5,322.0 1064.0,350.0 1015.5,322.0 1015.5,266.0 1064.0,238.0 1112.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1224.5,322.0 1176.0,350.0 1127.5,322.0 1127.5,266.0 1176.0,238.0 1224.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1336.5,322.0 1288.0,350.0 1239.5,322.0 1239.5,266.0 1288.0,238.0 1336.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1448.5,322.0 1400.0,350.0 1351.5,322.0 1351.5,266.0 1400.0,238.0 1448.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1560.5,322.0 1512.0,350.0 1463.5,322.0 1463.5,266.0 1512.0,238.0 1560.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1672.5,322.0 1624.0,350.0 1575.5,322.0 1575.5,266.0 1624.0,238.0 1672.5,266.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1784.5,322.0 1736.0,350.0 1687.5,322.0 1687.5,266.0 1736.0,238.0 1784.5,266.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="48.5,420.0 0.0,448.0 -48.5,420.0 -48.5,364.0 -0.0,336.0 48.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="160.5,420.0 112.0,448.0 63.5,420.0 63.5,364.0 112.0,336.0 160.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="272.5,420.0 224.0,448.0 175.5,420.0 175.5,364.0 224.0,336.0 272.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="384.5,420.0 336.0,448.0 287.5,420.0 287.5,364.0 336.0,336.0 384.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="496.5,420.0 448.0,448.0 399.5,420.0 399.5,364.0 448.0,336.0 496.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="608.5,420.0 560.0,448.0 511.5,420.0 511.5,364.0 560.0,336.0 608.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="720.5,420.0 672.0,448.0 623.5,420.0 623.5,364.0 672.0,336.0 720.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="832.5,420.0 784.0,448.0 735.5,420.0 735.5,364.0 784.0,336.0 832.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="944.5,420.0 896.0,448.0 847.5,420.0 847.5,364.0 896.0,336.0 944.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1056.5,420.0 1008.0,448.0 959.5,420.0 959.5,364.0 1008.0,336.0 1056.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1168.5,420.0 1120.0,448.0 1071.5,420.0 1071.5,364.0 1120.0,336.0 1168.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1280.5,420.0 1232.0,448.0 1183.5,420.0 1183.5,364.0 1232.0,336.0 1280.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1392.5,420.0 1344.0,448.0 1295.5,420.0 1295.5,364.0 1344.0,336.0 1392.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1504.5,420.0 1456.0,448.0 1407.5,420.0 1407.5,364.0 1456.0,336.0 1504.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1616.5,420.0 1568.0,448.0 1519.5,420.0 1519.5,364.0 1568.0,336.0 1616.5,364.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1728.5,420.0 1680.0,448.0 1631.5,420.0 1631.5,364.0 1680.0,336.0 1728.5,364.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="104.5,518.0 56.0,546.0 7.5,518.0 7.5,462.0 56.0,434.0 104.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="216.5,518.0 168.0,546.0 119.5,518.0 119.5,462.0 168.0,434.0 216.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="328.5,518.0 280.0,546.0 231.5,518.0 231.5,462.0 280.0,434.0 328.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="440.5,518.0 392.0,546.0 343.5,518.0 343.5,462.0 392.0,434.0 440.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="552.5,518.0 504.0,546.0 455.5,518.0 455.5,462.0 504.0,434.0 552.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="664.5,518.0 616.0,546.0 567.5,518.0 567.5,462.0 616.0,434.0 664.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="776.5,518.0 728.0,546.0 679.5,518.0 679.5,462.0 728.0,434.0 776.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="888.5,518.0 840.0,546.0 791.5,518.0 791.5,462.0 840.0,434.0 888.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1000.5,518.0 952.0,546.0 903.5,518.0 903.5,462.0 952.0,434.0 1000.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1112.5,518.0 1064.0,546.0 1015.5,518.0 1015.5,462.0 1064.0,434.0 1112.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1224.5,518.0 1176.0,546.0 1127.5,518.0 1127.5,462.0 1176.0,434.0 1224.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1336.5,518.0 1288.0,546.0 1239.5,518.0 1239.5,462.0 1288.0,434.0 1336.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1448.5,518.0 1400.0,546.0 1351.5,518.0 1351.5,462.0 1400.0,434.0 1448.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1560.5,518.0 1512.0,546.0 1463.5,518.0 1463.5,462.0 1512.0,434.0 1560.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1672.5,518.0 1624.0,546.0 1575.5,518.0 1575.5,462.0 1624.0,434.0 1672.5,462.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1784.5,518.0 1736.0,546.0 1687.5,518.0 1687.5,462.0 1736.0,434.0 1784.5,462.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="48.5,616.0 0.0,644.0 -48.5,616.0 -48.5,560.0 -0.0,532.0 48.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="160.5,616.0 112.0,644.0 63.5,616.0 63.5,560.0 112.0,532.0 160.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="272.5,616.0 224.0,644.0 175.5,616.0 175.5,560.0 224.0,532.0 272.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="384.5,616.0 336.0,644.0 287.5,616.0 287.5,560.0 336.0,532.0 384.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="496.5,616.0 448.0,644.0 399.5,616.0 399.5,560.0 448.0,532.0 496.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="608.5,616.0 560.0,644.0 511.5,616.0 511.5,560.0 560.0,532.0 608.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="720.5,616.0 672.0,644.0 623.5,616.0 623.5,560.0 672.0,532.0 720.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="832.5,616.0 784.0,644.0 735.5,616.0 735.5,560.0 784.0,532.0 832.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="944.5,616.0 896.0,644.0 847.5,616.0 847.5,560.0 896.0,532.0 944.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1056.5,616.0 1008.0,644.0 959.5,616.0 959.5,560.0 1008.0,532.0 1056.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1168.5,616.0 1120.0,644.0 1071.5,616.0 1071.5,560.0 1120.0,532.0 1168.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1280.5,616.0 1232.0,644.0 1183.5,616.0 1183.5,560.0 1232.0,532.0 1280.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1392.5,616.0 1344.0,644.0 1295.5,616.0 1295.5,560.0 1344.0,532.0 1392.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1504.5,616.0 1456.0,644.0 1407.5,616.0 1407.5,560.0 1456.0,532.0 1504.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1616.5,616.0 1568.0,644.0 1519.5,616.0 1519.5,560.0 1568.0,532.0 1616.5,560.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1728.5,616.0 1680.0,644.0 1631.5,616.0 1631.5,560.0 1680.0,532.0 1728.5,560.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="104.5,714.0 56.0,742.0 7.5,714.0 7.5,658.0 56.0,630.0 104.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="216.5,714.0 168.0,742.0 119.5,714.0 119.5,658.0 168.0,630.0 216.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="328.5,714.0 280.0,742.0 231.5,714.0 231.5,658.0 280.0,630.0 328.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="440.5,714.0 392.0,742.0 343.5,714.0 343.5,658.0 392.0,630.0 440.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="552.5,714.0 504.0,742.0 455.5,714.0 455.5,658.0 504.0,630.0 552.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="664.5,714.0 616.0,742.0 567.5,714.0 567.5,658.0 616.0,630.0 664.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="776.5,714.0 728.0,742.0 679.5,714.0 679.5,658.0 728.0,630.0 776.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="888.5,714.0 840.0,742.0 791.5,714.0 791.5,658.0 840.0,630.0 888.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1000.5,714.0 952.0,742.0 903.5,714.0 903.5,658.0 952.0,630.0 1000.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1112.5,714.0 1064.0,742.0 1015.5,714.0 1015.5,658.0 1064.0,630.0 1112.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1224.5,714.0 1176.0,742.0 1127.5,714.0 1127.5,658.0 1176.0,630.0 1224.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1336.5,714.0 1288.0,742.0 1239.5,714.0 1239.5,658.0 1288.0,630.0 1336.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1448.5,714.0 1400.0,742.0 1351.5,714.0 1351.5,658.0 1400.0,630.0 1448.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1560.5,714.0 1512.0,742.0 1463.5,714.0 1463.5,658.0 1512.0,630.0 1560.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1672.5,714.0 1624.0,742.0 1575.5,714.0 1575.5,658.0 1624.0,630.0 1672.5,658.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1784.5,714.0 1736.0,742.0 1687.5,714.0 1687.5,658.0 1736.0,630.0 1784.5,658.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="48.5,812.0 0.0,840.0 -48.5,812.0 -48.5,756.0 -0.0,728.0 48.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="160.5,812.0 112.0,840.0 63.5,812.0 63.5,756.0 112.0,728.0 160.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="272.5,812.0 224.0,840.0 175.5,812.0 175.5,756.0 224.0,728.0 272.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="384.5,812.0 336.0,840.0 287.5,812.0 287.5,756.0 336.0,728.0 384.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="496.5,812.0 448.0,840.0 399.5,812.0 399.5,756.0 448.0,728.0 496.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="608.5,812.0 560.0,840.0 511.5,812.0 511.5,756.0 560.0,728.0 608.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="720.5,812.0 672.0,840.0 623.5,812.0 623.5,756.0 672.0,728.0 720.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="832.5,812.0 784.0,840.0 735.5,812.0 735.5,756.0 784.0,728.0 832.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="944.5,812.0 896.0,840.0 847.5,812.0 847.5,756.0 896.0,728.0 944.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1056.5,812.0 1008.0,840.0 959.5,812.0 959.5,756.0 1008.0,728.0 1056.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1168.5,812.0 1120.0,840.0 1071.5,812.0 1071.5,756.0 1120.0,728.0 1168.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1280.5,812.0 1232.0,840.0 1183.5,812.0 1183.5,756.0 1232.0,728.0 1280.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1392.5,812.0 1344.0,840.0 1295.5,812.0 1295.5,756.0 1344.0,728.0 1392.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.20" stroke-width="1.6"/><polygon points="1504.5,812.0 1456.0,840.0 1407.5,812.0 1407.5,756.0 1456.0,728.0 1504.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.08" stroke-width="1.6"/><polygon points="1616.5,812.0 1568.0,840.0 1519.5,812.0 1519.5,756.0 1568.0,728.0 1616.5,756.0" fill="none" stroke="#5eead4" stroke-opacity="0.14" stroke-width="1.6"/><polygon points="1728.5,812.0 1680.0,840.0 1631.5,812.0 1631.5,756.0 1680.0,728.0 1728.5,756.0" fill="none" stroke="#818cf8" stroke-opacity="0.20" stroke-width="1.6"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN II — KIẾN TRÚC HỆ THỐNG</div>
+                            <h2 class="slide-title">Mô hình 4 Tầng Tách biệt &amp; Đồng bộ Thời gian thực</h2>
+                        </div>
+                        <span class="slide-tag">Interactive SVG</span>
+                    </div>
+                    <div class="grid-2" style="align-items:center;">
+                        <div class="card" style="background:#fff; padding:12px;">
+                            <svg id="arch-svg" viewBox="0 0 560 360" style="width:100%; height:auto;">
+                                <path id="line-web-fb" class="flow-line active-flow" d="M 145 85 L 280 150" />
+                                <path id="line-web-srv" class="flow-line active-flow" d="M 145 95 L 145 245" />
+                                <path id="line-fb-srv" class="flow-line active-flow" d="M 280 185 L 200 250" />
+                                <path id="line-dsl-web" class="flow-line" d="M 420 245 L 420 95 L 210 65" />
+
+                                <g id="node-web" class="arch-node hl">
+                                    <rect x="20" y="25" width="230" height="72" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+                                    <text x="135" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2460">1. CỔNG WEB NGƯỜI DÙNG</text>
+                                    <text x="135" y="70" text-anchor="middle" font-size="11" fill="#334155">SV (index/setup) • GV (admin) • DN • BGH</text>
+                                </g>
+                                <g id="node-fb" class="arch-node">
+                                    <rect x="240" y="138" width="210" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                                    <text x="345" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">2. ĐIỀU PHỐI THỜI GIAN THỰC</text>
+                                    <text x="345" y="182" text-anchor="middle" font-size="11" fill="#78350f">Firebase RTDB (Trạng thái ca &amp; QR 10s)</text>
+                                </g>
+                                <g id="node-srv" class="arch-node">
+                                    <rect x="20" y="245" width="240" height="82" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+                                    <text x="140" y="272" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">3. MÁY CHỦ VĂN PHÒNG KHOA</text>
+                                    <text x="140" y="290" text-anchor="middle" font-size="11" fill="#166534">API Nghiệp vụ • OTP Gmail • Kiểm toán</text>
+                                    <text x="140" y="307" text-anchor="middle" font-size="11" fill="#166534">CSDL Mã hóa cục bộ • Xuất Excel 3 sheet</text>
+                                </g>
+                                <g id="node-dsl" class="arch-node">
+                                    <rect x="315" y="245" width="225" height="82" rx="12" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+                                    <text x="427" y="272" text-anchor="middle" font-size="13" font-weight="bold" fill="#581c87">4. TÙY BIẾN NHÀ TRƯỜNG</text>
+                                    <text x="427" y="290" text-anchor="middle" font-size="11" fill="#6b21a8">Marine_DSL_Studio (10 khóa vô hại)</text>
+                                    <text x="427" y="307" text-anchor="middle" font-size="11" fill="#6b21a8">Cầu nối niêm phong tách vùng lõi</text>
+                                </g>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="card" style="margin-bottom:12px;">
+                                <h3>Chọn luồng nghiệp vụ để làm nổi bật đường đi dữ liệu:</h3>
+                                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                                    <button class="btn arch-btn" type="button" data-flow="checkin" onclick="showArchFlow('checkin')">📱 Điểm danh QR &amp; OTP</button>
+                                    <button class="btn alt arch-btn" type="button" data-flow="portal" onclick="showArchFlow('portal')">🏛️ Giáo vụ / BGH / DN</button>
+                                    <button class="btn alt arch-btn" type="button" data-flow="dsl" onclick="showArchFlow('dsl')">🎨 Tùy biến MarineUI-DSL</button>
+                                </div>
+                            </div>
+                            <div id="arch-detail" class="sim-box">
+                                <div class="log-info">▶ Luồng Điểm danh SV &amp; GV:</div>
+                                <div>1. GV mở ca trên Cổng GV → Đồng bộ lịch &amp; trạng thái lên Firebase RTDB.</div>
+                                <div>2. SV quét QR động 10s → Gửi yêu cầu xác thực trực tiếp về Máy chủ Khoa.</div>
+                                <div>3. Máy chủ Khoa kiểm tra chữ ký, GPS/PIN, thời gian → Ghi CSDL &amp; đẩy dấu tích xanh tức thời về bảng GV.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide" data-slide="4" data-title="4. Xác thực OTP Gmail & Luật 91/2025/QH15">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s4_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#052e2b"/><stop offset="50%" stop-color="#0f3f5c"/><stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s4_bg)"/><path d="M1330 140 L1470 195 V335 C1470 430 1395 495 1330 525 C1265 495 1190 430 1190 335 V195 Z" fill="#10b981" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.55" stroke-width="3"/><path d="M1330 185 L1430 225 V330 C1430 398 1378 446 1330 470 C1282 446 1230 398 1230 330 V225 Z" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-dasharray="8 5" stroke-width="2"/><path d="M0 680 C 400 540, 900 840, 1600 610" fill="none" stroke="#34d399" stroke-opacity="0.35" stroke-width="4"/><path d="M0 730 C 450 610, 950 860, 1600 660" fill="none" stroke="#fbbf24" stroke-opacity="0.28" stroke-width="2.5"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN III — QUYỀN RIÊNG TƯ &amp; ĐỊNH DANH THIẾT BỊ</div>
+                            <h2 class="slide-title">Mô phỏng Đăng ký Thiết bị bằng OTP Gmail &amp; Luật 91/2025/QH15</h2>
+                        </div>
+                        <span class="slide-tag">Luật 91/2025/QH15</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>Thử nghiệm quy trình 4 bước trên cổng Sinh viên</h3>
+                            <div class="step-row"><span class="step-num">1</span><span><b>Tắt nhận diện khuôn mặt mặc định:</b> Không ép thu thập ảnh sinh trắc học.</span></div>
+                            <div class="step-row"><span class="step-num">2</span><span><b>Định danh học vụ:</b> Sinh viên nhập MSSV + Email Gmail cá nhân.</span></div>
+                            <div class="step-row" style="background:#f0fdf4; border-color:#86efac;">
+                                <span class="step-num" style="background:var(--green);">3</span>
+                                <label style="cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:600;">
+                                    <input id="otp-consent" type="checkbox"> Tôi đồng ý xử lý dữ liệu cá nhân phục vụ điểm danh theo Luật 91/2025/QH15
+                                </label>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                                <button id="otp-btn-send" class="btn" type="button" onclick="simOtpStep('send')">📧 1. Gửi OTP 6 số</button>
+                                <button id="otp-btn-verify" class="btn ok" type="button" onclick="simOtpStep('verify')">🔐 2. Xác thực &amp; Liên kết</button>
+                                <button id="otp-btn-withdraw" class="btn danger" type="button" onclick="simOtpStep('withdraw')">🗑️ 3. Rút lại đồng ý</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="card" style="margin-bottom:10px;">
+                                <h3>Trạng thái Tuân thủ &amp; Bảo vệ Dữ liệu</h3>
+                                <ul style="margin:6px 0; padding-left:18px;">
+                                    <li>Chặn cấp OTP nếu chưa tick đồng ý Luật 91/2025/QH15.</li>
+                                    <li>Lưu dấu thời gian đồng ý (<code>consent_91_2025_at</code>) minh bạch.</li>
+                                    <li><b>Quyền rút lại đồng ý:</b> Xóa liên kết thiết bị, xóa mốc đồng ý và dọn sạch bộ nhớ cục bộ chỉ với 1 chạm.</li>
+                                </ul>
+                            </div>
+                            <div id="otp-status" class="sim-box">
+                                <div class="log-info">▶ Hãy thử bấm [Gửi OTP 6 số] khi chưa tick và sau khi đã tick đồng ý Luật 91/2025/QH15.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide" data-slide="5" data-title="5. Radar GPS 300m & 4 Lớp Chống Gian lận">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s5_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09152f"/><stop offset="60%" stop-color="#0c345a"/><stop offset="100%" stop-color="#3b1d4a"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s5_bg)"/><circle cx="1320" cy="450" r="110" fill="none" stroke="#38bdf8" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="10 7"/><circle cx="1320" cy="450" r="200" fill="none" stroke="#38bdf8" stroke-opacity="0.31" stroke-width="1.8" stroke-dasharray="10 7"/><circle cx="1320" cy="450" r="290" fill="none" stroke="#38bdf8" stroke-opacity="0.26" stroke-width="1.8" stroke-dasharray="10 7"/><circle cx="1320" cy="450" r="380" fill="none" stroke="#38bdf8" stroke-opacity="0.21" stroke-width="1.8" stroke-dasharray="10 7"/><circle cx="1320" cy="450" r="470" fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.8" stroke-dasharray="10 7"/><path d="M1320 450 L1580 210 A400 400 0 0 1 1600 450 Z" fill="#22d3ee" fill-opacity="0.16"/><line x1="820" y1="450" x2="1600" y2="450" stroke="#94a3b8" stroke-opacity="0.22"/><line x1="1320" y1="0" x2="1320" y2="900" stroke="#94a3b8" stroke-opacity="0.22"/><circle cx="240" cy="720" r="180" fill="#f43f5e" fill-opacity="0.12"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN IV — KIỂM SOÁT HIỆN TRƯỜNG NGOÀI TRỜI</div>
+                            <h2 class="slide-title">Mô phỏng Radar Bán kính 300m &amp; Cơ chế Chặn Gian lận</h2>
+                        </div>
+                        <span class="slide-tag">Chống gian lận 4 lớp</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card" style="text-align:center;">
+                            <svg viewBox="0 0 320 210" style="width:100%; max-width:380px; background:#0f172a; border-radius:12px;">
+                                <circle cx="160" cy="105" r="78" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-dasharray="5 4" stroke-width="1.8"/>
+                                <circle class="radar-pulse" cx="160" cy="105" r="20"/>
+                                <circle cx="160" cy="105" r="6" fill="#38bdf8"/>
+                                <text x="160" y="92" text-anchor="middle" font-size="10" fill="#93c5fd">Vị trí Lớp học (0m)</text>
+                                <text x="160" y="196" text-anchor="middle" font-size="10.5" fill="#86efac">Vòng tròn hợp lệ: ≤ 300m</text>
+                                <circle id="sv-dot" cx="178" cy="105" r="7" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
+                                <text id="sv-dot-lbl" x="178" y="124" text-anchor="middle" font-size="10" fill="#fff">SV (45m)</text>
+                            </svg>
+                            <div style="margin-top:10px; text-align:left;">
+                                <label style="font-size:clamp(12.5px,1vw,15px); font-weight:700;">Kéo khoảng cách SV tới lớp: <span id="gps-val" style="color:var(--blue);">45</span> m</label>
+                                <input id="gps-slider" type="range" min="0" max="600" value="45" style="width:100%; margin-top:4px;" oninput="updateGpsSim(this.value)">
+                                <div id="sim-gps-res" style="margin-top:6px; font-size:clamp(12.5px,1vw,15px); font-weight:700; color:var(--green);">✅ HỢP LỆ (45m ≤ 300m) — Cho phép điểm danh</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="card" style="margin-bottom:10px;">
+                                <h3>Thử nghiệm các tình huống gian lận phổ biến:</h3>
+                                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                                    <button class="btn ok fraud-btn" type="button" data-case="ok" onclick="runFraudCase('ok')">✅ Hợp lệ chuẩn</button>
+                                    <button class="btn danger fraud-btn" type="button" data-case="stale_qr" onclick="runFraudCase('stale_qr')">📸 Chụp ảnh QR cũ (&gt;20s)</button>
+                                    <button class="btn warn fraud-btn" type="button" data-case="clock" onclick="runFraudCase('clock')">⏰ Tua giờ máy (&gt;120s)</button>
+                                    <button class="btn danger fraud-btn" type="button" data-case="shared_dev" onclick="runFraudCase('shared_dev')">📱 Điểm danh hộ 2 máy</button>
+                                </div>
+                            </div>
+                            <div id="fraud-log" class="sim-box">
+                                <div class="log-info">▶ Kéo thanh trượt GPS hoặc bấm chọn kịch bản gian lận để xem phản ứng của máy chủ.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section class="slide" data-slide="6" data-title="6. Kho kín (PIN 6 số) & Offline Sync">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s6_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172038"/><stop offset="50%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#4a2511"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s6_bg)"/><polygon points="180,100 240,135 180,170 120,135" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-opacity="0.5"/><polygon points="120,135 180,170 180,240 120,205" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.4"/><polygon points="240,135 180,170 180,240 240,205" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-opacity="0.4"/><polygon points="1380,140 1440,175 1380,210 1320,175" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-opacity="0.5"/><polygon points="1320,175 1380,210 1380,280 1320,245" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.4"/><polygon points="1440,175 1380,210 1380,280 1440,245" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.4"/><polygon points="1440,620 1500,655 1440,690 1380,655" fill="#fb923c" fill-opacity="0.22" stroke="#fb923c" stroke-opacity="0.5"/><polygon points="1380,655 1440,690 1440,760 1380,725" fill="#fb923c" fill-opacity="0.12" stroke="#fb923c" stroke-opacity="0.4"/><polygon points="1500,655 1440,690 1440,760 1500,725" fill="#fb923c" fill-opacity="0.18" stroke="#fb923c" stroke-opacity="0.4"/><polygon points="220,680 280,715 220,750 160,715" fill="#2dd4bf" fill-opacity="0.22" stroke="#2dd4bf" stroke-opacity="0.5"/><polygon points="160,715 220,750 220,820 160,785" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.4"/><polygon points="280,715 220,750 220,820 280,785" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.4"/><path d="M 700 840 A 260 260 0 0 1 900 840" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2.5"/><path d="M 655 840 A 305 305 0 0 1 945 840" fill="none" stroke="#fbbf24" stroke-opacity="0.29" stroke-width="2.5"/><path d="M 610 840 A 350 350 0 0 1 990 840" fill="none" stroke="#fbbf24" stroke-opacity="0.23" stroke-width="2.5"/><path d="M 565 840 A 395 395 0 0 1 1035 840" fill="none" stroke="#fbbf24" stroke-opacity="0.17" stroke-width="2.5"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN V — MÔI TRƯỜNG ĐẶC THÙ NGÀNH HÀNG HẢI</div>
+                            <h2 class="slide-title">Giải pháp Điểm danh Kho kín / Hầm tàu &amp; Mất mạng 4G</h2>
+                        </div>
+                        <span class="slide-tag">2 Cơ chế Dự phòng</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card" style="border-left:4px solid var(--blue);">
+                            <h3>1. Chế độ Kho kín / Xưởng máy (<code>INDOOR_FALLBACK</code>)</h3>
+                            <p>Khi thực hành trong xưởng máy, kho hàng kín hoặc hầm tàu bị nhiễu/mất sóng GPS:</p>
+                            <ul style="padding-left:18px; margin:6px 0;">
+                                <li>Giảng viên bật cờ <b>Kho kín</b> ngay trên cổng điều hành ca học.</li>
+                                <li>Hệ thống sinh <b>Mã PIN 6 số tại chỗ</b> hiển thị cùng mã QR trên bảng/màn hình lớp.</li>
+                                <li>Sinh viên quét QR tại chỗ + nhập đúng PIN 6 số → Xác nhận có mặt hợp lệ mà không cần GPS.</li>
+                            </ul>
+                            <button id="btn-sim-pin" class="btn" type="button" onclick="simSpecialMode('pin')">🏭 Chạy mô phỏng Kho kín + PIN 6 số</button>
+                        </div>
+                        <div class="card" style="border-left:4px solid var(--amber);">
+                            <h3>2. Chế độ Mất mạng 4G hoàn toàn (<code>OFFLINE_SYNC</code>)</h3>
+                            <p>Khi khu vực thực tập mất kết nối Internet tạm thời:</p>
+                            <ul style="padding-left:18px; margin:6px 0;">
+                                <li>Cổng sinh viên tự kích hoạt hàng đợi cục bộ <code>KHH_OFFLINE_QUEUE</code>.</li>
+                                <li>Bản ghi điểm danh được niêm phong dấu thời gian (<i>lưu tạm an toàn trên thiết bị</i>).</li>
+                                <li>Ngay khi có Wi-Fi/4G trở lại, hàng đợi tự đẩy về máy chủ Khoa đồng bộ 100%.</li>
+                            </ul>
+                            <button id="btn-sim-offline" class="btn warn" type="button" onclick="simSpecialMode('offline')">📶 Chạy mô phỏng Mất mạng → Tự đồng bộ</button>
+                        </div>
+                    </div>
+                    <div id="indoor-log" class="sim-box" style="margin-top:14px;">
+                        <div class="log-info">▶ Bấm 1 trong 2 nút mô phỏng bên trên để xem từng bước xử lý.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide" data-slide="7" data-title="7. Điều hành 4 Vai trò (GV - Giáo vụ - BGH - DN)">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s7_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/><stop offset="50%" stop-color="#0f3d66"/><stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s7_bg)"/><line x1="800" y1="450" x2="280" y2="220" stroke="#a855f7" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 6"/><line x1="800" y1="450" x2="1320" y2="220" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 6"/><line x1="800" y1="450" x2="280" y2="680" stroke="#34d399" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 6"/><line x1="800" y1="450" x2="1320" y2="680" stroke="#fb7185" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 6"/><circle cx="280" cy="220" r="115" fill="#a855f7" fill-opacity="0.14" stroke="#a855f7" stroke-opacity="0.4" stroke-width="2"/><circle cx="1320" cy="220" r="115" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2"/><circle cx="280" cy="680" r="115" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.4" stroke-width="2"/><circle cx="1320" cy="680" r="115" fill="#fb7185" fill-opacity="0.14" stroke="#fb7185" stroke-opacity="0.4" stroke-width="2"/><circle cx="800" cy="450" r="150" fill="none" stroke="#e2e8f0" stroke-opacity="0.22" stroke-width="2"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN VI — PHÂN QUYỀN &amp; NGHIỆP VỤ ĐÀO TẠO</div>
+                            <h2 class="slide-title">Chuỗi Tương tác Khép kín 4 Vai trò (RBAC)</h2>
+                        </div>
+                        <span class="slide-tag">Phân quyền chặt</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>👩‍🏫 Giảng viên &amp; 🏢 Doanh nghiệp</h3>
+                            <ul style="padding-left:18px;">
+                                <li><b>Giảng viên:</b> Mở ca qua Firebase, theo dõi danh sách có mặt tức thời, gửi đơn xin hoãn/đổi lịch khi có việc đột xuất.</li>
+                                <li><b>Doanh nghiệp (<code>business_portal</code>):</b> Xem danh sách SV thực tập theo kỳ, chấm công / ghi nhận nghỉ phép, khóa mã QR cuối ca, lập đề nghị thanh toán thù lao thực tập.</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3>🗂️ Giáo vụ &amp; 🎓 Ban Giám hiệu / Trưởng Khoa</h3>
+                            <ul style="padding-left:18px;">
+                                <li><b>Giáo vụ (<code>ACADEMIC</code>):</b> Chọn Lớp, GV, HSSV, Môn học, Doanh nghiệp qua <b>Dropdown danh mục trực tiếp</b> (<code>/api/portal/catalog</code>); import Excel hàng loạt &amp; tải file báo lỗi dòng.</li>
+                                <li><b>Trưởng Khoa / BGH (<code>DEAN_BGH</code>):</b> Phê duyệt đơn báo hoãn, chỉ định GV dạy thay từ danh mục, ký duyệt đề nghị thanh toán (<code>InternshipPaymentRequest</code>) và xem nhật ký kiểm toán.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-top:12px; background:linear-gradient(135deg,#eff6ff,#ecfeff); border-color:#7dd3fc;">
+                        <h3>🔁 Quy trình Phê duyệt Báo hoãn &amp; Dạy thay Tự động</h3>
+                        <p style="margin:0;">GV gửi yêu cầu (<code>PENDING_APPROVAL</code>) → BGH chọn GV dạy thay &amp; bấm Duyệt → Máy chủ cập nhật lịch dạy thay + đồng bộ trạng thái lên Firebase + ghi vết nhật ký kiểm toán không thể chối bỏ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section class="slide" data-slide="8" data-title="8. Ngôn ngữ MarineUI-DSL & Chống XSS">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s8_bg" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#190e36"/><stop offset="50%" stop-color="#3b0764"/><stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="s8_beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.35"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s8_bg)"/><polygon points="0,600 1600,180 1600,360 0,740" fill="url(#s8_beam)"/><polygon points="1220,160 1440,520 1000,520" fill="#ffffff" fill-opacity="0.06" stroke="#f472b6" stroke-opacity="0.45" stroke-width="2.5"/><circle cx="240" cy="200" r="140" fill="#06b6d4" fill-opacity="0.16"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN VII — BÀN GIAO TÙY BIẾN AN TOÀN CHO NHÀ TRƯỜNG</div>
+                            <h2 class="slide-title">Ngôn ngữ MarineUI-DSL (10 Khóa Vô hại) &amp; Cơ chế Chặn Mã độc</h2>
+                        </div>
+                        <span class="slide-tag">An toàn &amp; Tập huấn</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>10 Khóa được phép tùy biến</h3>
+                            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+                                <span class="pill info">TEN_TRUONG</span>
+                                <span class="pill info">TEN_KHOA</span>
+                                <span class="pill info">TIEU_DE_SV</span>
+                                <span class="pill info">TIEU_DE_GV</span>
+                                <span class="pill info">THONG_BAO_SV</span>
+                                <span class="pill info">HUONG_DAN_OTP</span>
+                                <span class="pill info">MAU_CHU_DAO</span>
+                                <span class="pill info">MAU_NHAN</span>
+                                <span class="pill info">BANNER_THONG_BAO</span>
+                                <span class="pill info">CANH_BAO_LUAT_91_2025</span>
+                            </div>
+                            <p>Cán bộ CNTT Nhà trường dùng <b>Marine_DSL_Studio</b> (sau tập huấn) để chỉnh giao diện và cập nhật duy nhất 2 file cấu hình vô hại — tuyệt đối không chạm vào vùng mã nguồn lõi.</p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                                <button id="btn-dsl-ok" class="btn ok" type="button" onclick="simDsl('ok')">✅ Biên dịch cấu hình chuẩn</button>
+                                <button id="btn-dsl-xss" class="btn danger" type="button" onclick="simDsl('xss')">🛡️ Thử chèn mã độc &lt;script&gt;</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div id="dsl-preview-box" class="card" style="background:linear-gradient(135deg,#0f2460,#1d4ed8); color:#fff; margin-bottom:10px; transition:0.3s;">
+                                <div style="font-size:11.5px; opacity:0.85;">XEM TRƯỚC GIAO DIỆN ĐẦU CỔNG</div>
+                                <div id="dsl-pv-school" style="font-size:clamp(14px,1.2vw,18px); font-weight:800; margin-top:4px;">TRƯỜNG CĐ HÀNG HẢI VÀ ĐƯỜNG THỦY I</div>
+                                <div id="dsl-pv-faculty" style="font-size:clamp(12px,1vw,14.5px); color:#bae6fd;">Khoa Kinh tế – Công nghệ • Banner: BẬT • Luật 91/2025: BẬT</div>
+                            </div>
+                            <div id="dsl-log" class="sim-box">
+                                <div class="log-info">▶ Bấm thử 2 nút bên trái để kiểm tra bộ lọc MarineUI-DSL.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9 -->
+        <section class="slide" data-slide="9" data-title="9. Kết quả Kiểm thử 13 Tháng & Dự toán">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s9_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06283d"/><stop offset="55%" stop-color="#0b4640"/><stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient></defs><rect width="1600" height="900" fill="url(#s9_bg)"/><rect x="90" y="620" width="62" height="160" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="205" y="570" width="62" height="210" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="320" y="590" width="62" height="190" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="435" y="520" width="62" height="260" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="550" y="470" width="62" height="310" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="665" y="490" width="62" height="290" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="780" y="410" width="62" height="370" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="895" y="360" width="62" height="420" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="1010" y="320" width="62" height="460" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="1125" y="270" width="62" height="510" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="1240" y="220" width="62" height="560" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><rect x="1355" y="160" width="62" height="620" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#34d399" stroke-opacity="0.28"/><path d="M 60 690 Q 450 560 850 430 T 1560 140" fill="none" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="4"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN VIII — SỐ LIỆU KIỂM CHỨNG &amp; HIỆU QUẢ KINH TẾ</div>
+                            <h2 class="slide-title">Kiểm thử Chu kỳ 13 Tháng (2026–2027) &amp; So sánh Chi phí Đầu tư</h2>
+                        </div>
+                        <span class="slide-tag">Số liệu thực chứng</span>
+                    </div>
+                    <div class="grid-3" style="margin-bottom:12px;">
+                        <div class="card" style="text-align:center; border-top:4px solid var(--navy);">
+                            <div style="font-size:clamp(20px,1.8vw,28px); font-weight:800; color:var(--navy);">104 ca / 1.560 lượt</div>
+                            <div style="font-size:clamp(12px,0.95vw,14px); color:var(--muted);">Giảng dạy &amp; Điểm danh (40 SV, 4 GV, 2 lớp)</div>
+                        </div>
+                        <div class="card" style="text-align:center; border-top:4px solid var(--blue);">
+                            <div style="font-size:clamp(20px,1.8vw,28px); font-weight:800; color:var(--blue);">416 ca / 6 phiếu</div>
+                            <div style="font-size:clamp(12px,0.95vw,14px); color:var(--muted);">Thực tập 2 Doanh nghiệp &amp; Đề nghị thanh toán</div>
+                        </div>
+                        <div class="card" style="text-align:center; border-top:4px solid var(--green);">
+                            <div style="font-size:clamp(20px,1.8vw,28px); font-weight:800; color:var(--green);">166.640.000 đ</div>
+                            <div style="font-size:clamp(12px,0.95vw,14px); color:var(--muted);">Quyết toán năm 2026 (Quý IV: 51.480.000 đ)</div>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>Biểu đồ So sánh Thời gian Điểm danh 1 Lớp (40 SV)</h3>
+                            <svg viewBox="0 0 430 135" style="width:100%; height:auto;">
+                                <text x="10" y="30" font-size="12" fill="#334155">Điểm danh giấy thủ công</text>
+                                <rect x="175" y="16" width="205" height="20" rx="5" fill="#94a3b8"/>
+                                <text x="387" y="30" font-size="11.5" font-weight="bold" fill="#475569">~480s</text>
+
+                                <text x="10" y="70" font-size="12" fill="#334155">Bản V1.x (có nhận diện AI)</text>
+                                <rect x="175" y="56" width="95" height="20" rx="5" fill="#f59e0b"/>
+                                <text x="278" y="70" font-size="11.5" font-weight="bold" fill="#b45309">~140s</text>
+
+                                <text x="10" y="110" font-size="12" font-weight="bold" fill="#0f2460">Marine Manager V2.6</text>
+                                <rect x="175" y="96" width="32" height="20" rx="5" fill="#16a34a"/>
+                                <text x="215" y="110" font-size="12" font-weight="bold" fill="#15803d">~25s toàn lớp</text>
+                            </svg>
+                        </div>
+                        <div class="card">
+                            <h3>Dự toán Triển khai (Minh bạch theo Quy mô)</h3>
+                            <ul style="padding-left:18px; margin:6px 0;">
+                                <li><b>Phương án A (1 Khoa — Hiện tại):</b> Chi phí bản quyền &amp; hạ tầng đám mây = <b>0 đồng</b> (tận dụng máy chủ Khoa sẵn có + gói miễn phí).</li>
+                                <li><b>Phương án B (Mở rộng toàn Trường):</b> Chỉ bổ sung chi phí tên miền riêng, chứng chỉ, máy chủ/cloud dự phòng nếu vượt ngưỡng tải lớn; <b>không khóa công nghệ độc quyền</b>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10 -->
+        <section class="slide" data-slide="10" data-title="10. Tổng kết, Cổng Demo & Q&A Hội đồng">
+            <div class="slide-bg-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="bg-svg-layer"><defs>
+    <linearGradient id="s10_bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#09153a"/><stop offset="55%" stop-color="#0e4f7c"/><stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <radialGradient id="s10_sun" cx="50%" cy="62%" r="55%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45"/><stop offset="45%" stop-color="#f43f5e" stop-opacity="0.22"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient></defs><rect width="1600" height="900" fill="url(#s10_bg)"/><rect width="1600" height="900" fill="url(#s10_sun)"/><circle cx="800" cy="560" r="220" fill="#fbbf24" fill-opacity="0.16" stroke="#fde047" stroke-opacity="0.4" stroke-width="2"/><path d="M0 640 Q 400 580 800 640 T 1600 630 L 1600 900 L 0 900 Z" fill="#06b6d4" fill-opacity="0.2"/><path d="M0 730 Q 450 670 900 740 T 1600 715 L 1600 900 L 0 900 Z" fill="#0284c7" fill-opacity="0.25"/></svg></div>
+            <div class="slide-inner">
+                <div class="slide-panel">
+                    <div class="slide-header">
+                        <div>
+                            <div class="slide-kicker">PHẦN IX — TỔNG KẾT &amp; HỎI ĐÁP HỘI ĐỒNG</div>
+                            <h2 class="slide-title">Sẵn sàng Nghiệm thu &amp; Demo Trực tiếp Toàn hệ thống</h2>
+                        </div>
+                        <span class="slide-tag">Hoàn tất A → Z</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>🌐 Đường dẫn Kiểm chứng Trực tiếp</h3>
+                            <p>Hội đồng có thể bấm mở trực tiếp các cổng đang chạy thực tế:</p>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <a class="btn" style="text-decoration:none; justify-content:center;" href="https://hanghai.dpdns.org/admin.html" target="_blank" rel="noopener">👨‍🏫 Mở Cổng Giảng viên (admin.html)</a>
+                                <a class="btn alt" style="text-decoration:none; justify-content:center;" href="https://hanghai.dpdns.org/ho_so_bao_ve_de_tai_V2_6.html" target="_blank" rel="noopener">📄 Mở Hồ sơ Mô phỏng Chi tiết V2.6</a>
+                                <a class="btn alt" style="text-decoration:none; justify-content:center;" href="https://hanghai.dpdns.org/huong_dan_danh_gia_chinh_thuc_V2_6.html" target="_blank" rel="noopener">🧭 Mở Hướng dẫn Kiểm thử 4 Vai trò</a>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="margin:0 0 8px 0; font-size:clamp(14.5px,1.15vw,18px); color:var(--navy);">💬 Câu hỏi Dự phòng trước Hội đồng (Bấm để mở gợi ý trả lời)</h3>
+                            <div class="qa-item">
+                                <button class="qa-q" type="button" onclick="toggleQa(this)">1. Nếu sinh viên chụp ảnh màn hình QR gửi cho bạn điểm danh hộ thì sao? <span>▼</span></button>
+                                <div class="qa-a">Mã QR đổi mới mỗi 10 giây, quá 20 giây hết hiệu lực, gắn mã chống dùng lại (Nonce), bắt buộc khớp Device Token đã xác thực OTP Gmail và nằm trong bán kính GPS ≤ 300m (hoặc đúng PIN 6 số tại chỗ ở kho kín).</div>
+                            </div>
+                            <div class="qa-item">
+                                <button class="qa-q" type="button" onclick="toggleQa(this)">2. Hệ thống xử lý thế nào với Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15? <span>▼</span></button>
+                                <div class="qa-a">Đã tắt thu thập khuôn mặt mặc định, chỉ xác thực qua Gmail OTP, hiển thị rõ mục đích &amp; tick đồng ý bắt buộc trước khi liên kết, đồng thời cho phép sinh viên tự rút lại sự đồng ý và xóa liên kết thiết bị bất kỳ lúc nào.</div>
+                            </div>
+                            <div class="qa-item">
+                                <button class="qa-q" type="button" onclick="toggleQa(this)">3. Cán bộ CNTT Trường chỉnh giao diện bằng MarineUI-DSL có làm hỏng hệ thống không? <span>▼</span></button>
+                                <div class="qa-a">Không. MarineUI-DSL chỉ mở đúng 10 khóa hiển thị vô hại, chặn toàn bộ thẻ HTML/Script độc hại trước khi biên dịch và tách biệt hoàn toàn với vùng xử lý nghiệp vụ cốt lõi.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="bottombar">
+        <div class="nav-group">
+            <button id="btn-prev" class="tbtn" type="button" onclick="prevSlide()">◀ Trước</button>
+            <span id="slide-counter" style="font-weight:700; color:#fff;">Slide 1 / 10</span>
+            <button id="btn-next" class="tbtn" type="button" onclick="nextSlide()">Tiếp ▶</button>
+        </div>
+        <div style="font-size:12px; color:#94a3b8;">Phím tắt: ← / → chuyển trang • F toàn màn hình • ESC đóng mục lục</div>
+    </div>
+</div>
+
+<!-- MODAL MỤC LỤC -->
+<div id="overview-modal" class="modal" onclick="if(event.target===this) toggleOverview()">
+    <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; color:var(--navy);">📑 Mục lục Trình chiếu (10 Slide)</h3>
+            <button class="btn alt" type="button" onclick="toggleOverview()">Đóng</button>
+        </div>
+        <div id="ov-grid" class="ov-grid"></div>
+    </div>
+</div>
+
+<script>
+const TOTAL_SLIDES = 10;
+let currentSlide = 1;
+
+function goSlide(n) {
+    if (n < 1) n = 1;
+    if (n > TOTAL_SLIDES) n = TOTAL_SLIDES;
+    currentSlide = n;
+    document.querySelectorAll('.slide').forEach(el => {
+        el.classList.toggle('active', parseInt(el.dataset.slide, 10) === n);
+    });
+    document.getElementById('slide-counter').textContent = 'Slide ' + n + ' / ' + TOTAL_SLIDES;
+    document.getElementById('progress-fill').style.width = ((n / TOTAL_SLIDES) * 100) + '%';
+    const modal = document.getElementById('overview-modal');
+    if (modal.classList.contains('open')) modal.classList.remove('open');
+}
+function nextSlide() { goSlide(currentSlide + 1); }
+function prevSlide() { goSlide(currentSlide - 1); }
+
+function toggleOverview() {
+    const modal = document.getElementById('overview-modal');
+    const grid = document.getElementById('ov-grid');
+    if (!grid.dataset.ready) {
+        grid.innerHTML = '';
+        document.querySelectorAll('.slide').forEach(s => {
+            const b = document.createElement('button');
+            b.className = 'ov-item';
+            b.type = 'button';
+            b.innerHTML = '<b style="color:#0f2460; font-size:13px;">' + s.dataset.title + '</b>';
+            b.onclick = () => goSlide(parseInt(s.dataset.slide, 10));
+            grid.appendChild(b);
+        });
+        grid.dataset.ready = '1';
+    }
+    modal.classList.toggle('open');
+}
+
+function toggleFull() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+            document.body.classList.add('is-fs');
+        }).catch(() => {
+            document.body.classList.toggle('is-fs');
+        });
+    } else {
+        document.exitFullscreen().then(() => {
+            document.body.classList.remove('is-fs');
+        }).catch(() => {
+            document.body.classList.remove('is-fs');
+        });
+    }
+}
+document.addEventListener('fullscreenchange', () => {
+    document.body.classList.toggle('is-fs', !!document.fullscreenElement);
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Escape') { document.getElementById('overview-modal').classList.remove('open'); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFull(); }
+});
+
+/* Slide 3: Architecture Flow */
+function showArchFlow(flow) {
+    document.querySelectorAll('.arch-btn').forEach(b => {
+        b.className = (b.dataset.flow === flow) ? 'btn arch-btn' : 'btn alt arch-btn';
+    });
+    ['node-web','node-fb','node-srv','node-dsl'].forEach(id => document.getElementById(id).classList.remove('hl'));
+    ['line-web-fb','line-web-srv','line-fb-srv','line-dsl-web'].forEach(id => document.getElementById(id).classList.remove('active-flow'));
+
+    const box = document.getElementById('arch-detail');
+    if (flow === 'checkin') {
+        ['node-web','node-fb','node-srv'].forEach(id => document.getElementById(id).classList.add('hl'));
+        ['line-web-fb','line-web-srv','line-fb-srv'].forEach(id => document.getElementById(id).classList.add('active-flow'));
+        box.innerHTML = '<div class="log-info">▶ Luồng Điểm danh SV &amp; GV:</div>' +
+            '<div>1. GV mở ca trên Cổng GV → Đồng bộ lịch &amp; trạng thái lên Firebase RTDB.</div>' +
+            '<div>2. SV quét QR động 10s → Gửi yêu cầu xác thực trực tiếp về Máy chủ Khoa.</div>' +
+            '<div>3. Máy chủ Khoa kiểm tra chữ ký, GPS/PIN, thời gian → Ghi CSDL &amp; đẩy dấu tích xanh tức thời.</div>';
+    } else if (flow === 'portal') {
+        ['node-web','node-srv','node-fb'].forEach(id => document.getElementById(id).classList.add('hl'));
+        ['line-web-srv','line-fb-srv'].forEach(id => document.getElementById(id).classList.add('active-flow'));
+        box.innerHTML = '<div class="log-info">▶ Luồng Điều hành Giáo vụ / BGH / Doanh nghiệp:</div>' +
+            '<div>1. Giáo vụ &amp; BGH đăng nhập Cổng Quản trị từ xa → Nạp Dropdown danh mục trực tiếp.</div>' +
+            '<div>2. BGH phê duyệt báo hoãn &amp; phân công dạy thay → Cập nhật ngay xuống Firebase cho GV.</div>' +
+            '<div>3. Doanh nghiệp chấm công thực tập &amp; chốt bảng thanh toán → Xuất Excel 3 sheet.</div>';
+    } else {
+        ['node-dsl','node-web'].forEach(id => document.getElementById(id).classList.add('hl'));
+        document.getElementById('line-dsl-web').classList.add('active-flow');
+        box.innerHTML = '<div class="log-info">▶ Luồng Tùy biến Giao diện MarineUI-DSL:</div>' +
+            '<div>1. Cán bộ CNTT Trường chỉnh 10 khóa vô hại trong Marine_DSL_Studio.</div>' +
+            '<div>2. Bộ lọc cú pháp kiểm tra an toàn XSS trước khi xuất cấu hình.</div>' +
+            '<div>3. Chỉ cập nhật 2 file cấu hình vô hại lên Cổng Web — không đụng vùng code lõi.</div>';
+    }
+}
+
+/* Slide 4: OTP & Law 91/2025/QH15 */
+let otpSent = false;
+function simOtpStep(action) {
+    const consented = document.getElementById('otp-consent').checked;
+    const box = document.getElementById('otp-status');
+    if (action === 'send') {
+        if (!consented) {
+            box.innerHTML = '<div class="log-err">⛔ TỪ CHỐI: Sinh viên chưa tick đồng ý xử lý dữ liệu theo Luật 91/2025/QH15!</div>';
+            return;
+        }
+        otpSent = true;
+        box.innerHTML = '<div class="log-info">▶ Gọi /api/student/send_otp...</div>' +
+            '<div class="log-ok">✅ Đã gửi mã OTP 6 số tới Gmail sinh viên (hiệu lực giới hạn, không dùng sinh trắc học).</div>';
+    } else if (action === 'verify') {
+        if (!consented || !otpSent) {
+            box.innerHTML = '<div class="log-warn">⚠️ Cần tick đồng ý Luật 91/2025/QH15 và bấm Gửi OTP 6 số trước!</div>';
+            return;
+        }
+        box.innerHTML = '<div class="log-info">▶ Gọi /api/student/verify_otp_register...</div>' +
+            '<div class="log-ok">✅ Xác thực OTP thành công! Đã cấp Device Token &amp; ghi nhận mốc consent_91_2025_at.</div>';
+    } else {
+        otpSent = false;
+        document.getElementById('otp-consent').checked = false;
+        box.innerHTML = '<div class="log-warn">▶ Gọi /api/student/withdraw_consent (Rút lại đồng ý)...</div>' +
+            '<div class="log-ok">✅ Đã hủy liên kết thiết bị, xóa mốc consent_91_2025_at và xóa dữ liệu máy khách.</div>';
+    }
+}
+
+/* Slide 5: GPS Radar & Anti-Fraud */
+function updateGpsSim(val) {
+    const dist = parseInt(val, 10);
+    document.getElementById('gps-val').textContent = dist;
+    const dot = document.getElementById('sv-dot');
+    const lbl = document.getElementById('sv-dot-lbl');
+    const res = document.getElementById('sim-gps-res');
+    const px = 160 + Math.min(130, Math.round((dist / 600) * 130));
+    dot.setAttribute('cx', String(px));
+    lbl.setAttribute('x', String(px));
+    lbl.textContent = 'SV (' + dist + 'm)';
+
+    if (dist <= 300) {
+        dot.setAttribute('fill', '#22c55e');
+        res.style.color = '#16a34a';
+        res.textContent = '✅ HỢP LỆ (' + dist + 'm ≤ 300m) — Cho phép điểm danh';
+    } else {
+        dot.setAttribute('fill', '#ef4444');
+        res.style.color = '#dc2626';
+        res.textContent = '⛔ TỪ CHỐI (' + dist + 'm > 300m) — Ngoài vùng cho phép, ghi nhật ký cảnh báo';
+    }
+}
+
+function runFraudCase(c) {
+    const box = document.getElementById('fraud-log');
+    if (c === 'ok') {
+        updateGpsSim(45);
+        document.getElementById('gps-slider').value = 45;
+        box.innerHTML = '<div class="log-info">▶ Kiểm tra GPS=45m (≤300m), QR 10s hợp lệ, sai lệch giờ=0s, đúng Device Token...</div>' +
+            '<div class="log-ok">✅ THÀNH CÔNG: Ghi nhận điểm danh trong ~0.4 giây!</div>';
+    } else if (c === 'stale_qr') {
+        box.innerHTML = '<div class="log-warn">▶ Bạn học gửi ảnh chụp màn hình QR qua tin nhắn (đã qua 35 giây)...</div>' +
+            '<div class="log-err">⛔ CHẶN: Mã QR đã hết hiệu lực (&gt; 20s) và trùng Nonce chống gửi lại (Replay Attack)!</div>';
+    } else if (c === 'clock') {
+        box.innerHTML = '<div class="log-warn">▶ Sinh viên chỉnh đồng hồ điện thoại lùi 10 phút để qua mặt QR...</div>' +
+            '<div class="log-info">▶ Đối chiếu đồng hồ chuẩn máy chủ (/api/time): Sai lệch = 600s (&gt; 120s).</div>' +
+            '<div class="log-err">⛔ CHẶN: Phát hiện sai lệch đồng hồ vượt ngưỡng an toàn!</div>';
+    } else {
+        box.innerHTML = '<div class="log-warn">▶ Dùng 1 điện thoại quét hộ liên tiếp cho 2 tài khoản sinh viên khác nhau...</div>' +
+            '<div class="log-err">⛔ CHẶN: Device Token không khớp với định danh đã liên kết OTP Gmail của SV thứ hai!</div>';
+    }
+}
+
+/* Slide 6: Indoor PIN & Offline Sync */
+function simSpecialMode(mode) {
+    const box = document.getElementById('indoor-log');
+    if (mode === 'pin') {
+        box.innerHTML = '<div class="log-info">▶ [Bước 1] Thực tập tại kho kín/hầm tàu mất GPS → GV bật INDOOR_FALLBACK.</div>' +
+            '<div class="log-info">▶ [Bước 2] Hệ thống phát mã PIN 6 số tại chỗ (VD: 482915) kèm QR tại lớp.</div>' +
+            '<div class="log-ok">▶ [Bước 3] SV quét QR + nhập PIN 6 số hợp lệ → ✅ Ghi nhận điểm danh kho kín thành công!</div>';
+    } else {
+        box.innerHTML = '<div class="log-warn">📶 [Bước 1] Thiết bị mất sóng 4G hoàn toàn → Kích hoạt hàng đợi KHH_OFFLINE_QUEUE.</div>' +
+            '<div class="log-info">💾 [Bước 2] Lưu bản ghi điểm danh niêm phong dấu thời gian ngay trên máy khách.</div>' +
+            '<div class="log-ok">☁️ [Bước 3] Khi có mạng trở lại → ✅ Tự động đồng bộ về máy chủ Khoa thành công 100%!</div>';
+    }
+}
+
+/* Slide 8: MarineUI-DSL */
+function simDsl(mode) {
+    const box = document.getElementById('dsl-log');
+    const pv = document.getElementById('dsl-preview-box');
+    const fac = document.getElementById('dsl-pv-faculty');
+    if (mode === 'ok') {
+        pv.style.background = 'linear-gradient(135deg,#0c4a6e,#0d9488)';
+        fac.textContent = 'Khoa Kinh tế – Công nghệ • Banner: BẬT (Chúc mừng năm học mới!) • Luật 91/2025: BẬT';
+        box.innerHTML = '<div class="log-info">▶ Kiểm tra 10 khóa hợp lệ (TEN_TRUONG, TEN_KHOA, MAU_CHU_DAO...)</div>' +
+            '<div class="log-ok">✅ BIÊN DỊCH THÀNH CÔNG: Giao diện cập nhật ngay mà không chạm vùng code lõi!</div>';
+    } else {
+        box.innerHTML = '<div class="log-warn">▶ Thử nhập TEN_TRUONG = \'&lt;script&gt;alert(1)&lt;\\/script&gt;\' vào Marine_DSL_Studio...</div>' +
+            '<div class="log-err">⛔ CHẶN TẠI NGUỒN (XSS Blocked): Phát hiện thẻ &lt;script&gt; / HTML bị cấm — Từ chối biên dịch!</div>';
+    }
+}
+
+/* Slide 10: Q&A */
+function toggleQa(btn) {
+    btn.parentElement.classList.toggle('open');
+}
+</script>
+</body>
+</html>
