@@ -3,24 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ thống Điểm Danh Hàng Hải</title>
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <title>Hệ thống Điểm Danh Hàng Hải (V3.0)</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <script defer src="dsl_public_loader.js"></script>
     <style>
         :root { --primary: #0f2460; --accent: #0284c7; }
         body { font-family: 'Segoe UI', Tahoma, sans-serif; text-align: center; background: #f4f6f9; padding: 14px; margin: 0; }
-        .container { max-width: 480px; margin: auto; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
+        .container { max-width: 480px; margin: auto; background: #fff; padding: 22px; border-radius: 15px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
         h2 { color: var(--primary); margin: 0 0 6px 0; }
         #dsl-banner { display:none; background:#e0f2fe; color:#075985; border-left:4px solid var(--accent); padding:9px 12px; border-radius:8px; font-size:12.5px; text-align:left; margin-bottom:12px; }
         #status { padding: 13px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1; font-weight: bold; color: #334155; min-height: 36px; margin-bottom: 12px; font-size: 14px; }
-        #reader { width: 100%; border-radius: 10px; overflow: hidden; display: none; border: 3px solid var(--accent); margin-bottom: 12px; }
-        #indoor-box { display:none; background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:10px; margin-bottom:12px; text-align:left; }
-        input { width:100%; padding:10px; margin:6px 0; border-radius:8px; border:1px solid #cbd5e1; box-sizing:border-box; }
+        .warn-box { display:none; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:10px 12px; border-radius:8px; font-size:12.5px; margin-bottom:10px; text-align:left; }
+        label { display:block; text-align:left; font-size:13px; font-weight:600; color:#334155; margin-top:8px; }
+        input, select { width:100%; padding:11px; margin:5px 0 10px 0; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box; font-size:15px; }
         button { width: 100%; padding: 13px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; color: #fff; background: #2e7d32; }
         button:disabled { background: #94a3b8; cursor: not-allowed; }
         .btn-alt { background: var(--accent); }
+        .btn-gray { background: #64748b; }
     </style>
 </head>
 <body>
@@ -29,9 +28,37 @@
         <h2 id="dsl-title">Hệ thống Điểm Danh Hàng Hải</h2>
         <div id="dsl-dept" style="font-size:12.5px; color:#64748b; margin-bottom:10px;"></div>
         <div id="dsl-banner"></div>
-        <div id="status">⏳ Đang sẵn sàng...</div>
+        <div id="status">⏳ Đang kết nối máy chủ đào tạo...</div>
+        <div id="v3-device-warn" class="warn-box"></div>
 
-        <script>document.write(decodeURIComponent(escape(atob("PGJ1dHRvbiBpZD0iYnRuU3RhcnQiIG9uY2xpY2s9InN0YXJ0UHJvY2VzcygpIj7wn5qAIELhuq90IMSR4bqndSDEkGnhu4NtIERhbmggKFFSICsgT1RQIFRoaeG6v3QgYuG7iyk8L2J1dHRvbj4KICAgICAgICA8YnV0dG9uIGlkPSJidG5TeW5jT2ZmbGluZSIgY2xhc3M9ImJ0bi1hbHQiIHN0eWxlPSJkaXNwbGF5Om5vbmU7IiBvbmNsaWNrPSJmbHVzaE9mZmxpbmVRdWV1ZSgpIj7wn5SEIMSQ4buTbmcgYuG7mSBsxrDhu6N0IMSRaeG7g20gZGFuaCBPZmZsaW5lPC9idXR0b24+CgogICAgICAgIDxkaXYgaWQ9ImluZG9vci1ib3giPgogICAgICAgICAgICA8ZGl2IHN0eWxlPSJmb250LXdlaWdodDpib2xkOyBjb2xvcjojOTI0MDBlOyBtYXJnaW4tYm90dG9tOjZweDsiPvCfj60gQ0jhur4gxJDhu5ggS0hPIEvDjU4gLyBZ4bq+VSBHUFM6PC9kaXY+CiAgICAgICAgICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMi41cHg7IGNvbG9yOiM3ODM1MGY7IG1hcmdpbi1ib3R0b206NnB4OyI+VMOtbiBoaeG7h3UgR1BTIHnhur91IGhv4bq3YyBi4buLIGNo4bqvbiBzw7NuZy4gUXXDqXQgUVIgxJHhu5luZyB04bqhaSBjaOG7lyAoaG/hurdjIG5o4bqtcCBtw6MgUElOIDYgc+G7kSBj4bunYSBHViBu4bq/dSDEkcaw4bujYyB5w6p1IGPhuqd1KTo8L2Rpdj4KICAgICAgICAgICAgPGlucHV0IHR5cGU9InRleHQiIGlkPSJpbmRvb3JQaW5JbnB1dCIgcGxhY2Vob2xkZXI9Ik3DoyBQSU4gZOG7sSBwaMOybmcgKG7hur91IEdWL0ROIGN1bmcgY+G6pXApIj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgPGRpdiBpZD0icmVhZGVyIj48L2Rpdj4="))));</script>
+        <div id="v3-login-box">
+            <label for="v3-mssv">Mã số sinh viên (MSSV)</label>
+            <input type="text" id="v3-mssv" placeholder="Nhập MSSV (VD: 221001)" autocomplete="username">
+            <label for="v3-pw">Mật khẩu (lần đầu mặc định: 123456)</label>
+            <input type="password" id="v3-pw" placeholder="Nhập mật khẩu" autocomplete="current-password">
+            <button id="btnV3Login" class="btn-alt" type="button" onclick="v3DoLogin()">🔐 ĐĂNG NHẬP ĐIỂM DANH</button>
+        </div>
+
+        <div id="v3-changepw-box" style="display:none;">
+            <div style="background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:10px; border-radius:8px; font-size:13px; text-align:left; margin-bottom:8px;">
+                🔑 <b>Lần đầu đăng nhập:</b> Vui lòng đổi mật khẩu mới (tối thiểu 6 ký tự, khác <code>123456</code>) để dùng cho các buổi sau.
+            </div>
+            <label for="v3-new-pw">Mật khẩu mới</label>
+            <input type="password" id="v3-new-pw" placeholder="Nhập mật khẩu mới">
+            <label for="v3-confirm-pw">Nhập lại mật khẩu mới</label>
+            <input type="password" id="v3-confirm-pw" placeholder="Xác nhận mật khẩu mới">
+            <button id="btnV3ChangePw" type="button" onclick="v3DoChangePassword()">✅ LƯU MẬT KHẨU MỚI</button>
+        </div>
+
+        <div id="v3-checkin-box" style="display:none;">
+            <div id="v3-sv-info" style="font-weight:bold; color:var(--primary); margin-bottom:8px;"></div>
+            <label for="v3-session-select">Buổi học đang mở điểm danh</label>
+            <select id="v3-session-select"></select>
+            <button id="btnStart" onclick="startProcess()">✅ ĐIỂM DANH NGAY</button>
+            <button id="btnSyncOffline" class="btn-alt" style="display:none;" onclick="flushOfflineQueue()">🔄 Đồng bộ lượt điểm danh Offline</button>
+            <button id="btnV3Logout" class="btn-gray" type="button" onclick="v3Logout()">🚪 Đổi tài khoản / Đăng xuất</button>
+            <div id="reader" style="display:none;"></div>
+        </div>
     </div>
     <!-- [MUST_OBFUSCATE_EXTERNAL_FILE: script.js] -->
     <script defer src="script.js"></script>
